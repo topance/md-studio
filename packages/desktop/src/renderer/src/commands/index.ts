@@ -643,13 +643,13 @@ const commands: CommandDescriptor[] = [
   {
     id: 'docs.user-guide',
     execute: async() => {
-      window.electron.shell.openExternal('https://marktext.me/docs/basics')
+      window.electron.shell.openExternal('https://github.com/topance/md-studio#readme')
     }
   },
   {
     id: 'docs.markdown-syntax',
     execute: async() => {
-      window.electron.shell.openExternal('https://marktext.me/docs/markdown-syntax')
+      window.electron.shell.openExternal('https://commonmark.org/help/')
     }
   },
 

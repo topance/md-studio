@@ -16,7 +16,7 @@
       {{ t('preferences.keybindings.description') }}
       <help-link
         class="shortcut-docs"
-        href="https://marktext.me/docs/key-bindings"
+        href="https://github.com/topance/md-studio#readme"
         :label="t('preferences.keybindings.online')"
       />
     </setting-note>
