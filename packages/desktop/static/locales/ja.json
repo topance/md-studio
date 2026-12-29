@@ -112,21 +112,21 @@
       "reportBug": "バグの報告",
       "viewSource": "ソースコードの表示",
       "followUs": "フォローする",
-      "support": "MarkText を支援",
+      "support": "MD Studio を支援",
       "license": "ライセンス",
       "about": "バージョン情報",
       "checkUpdates": "更新の確認"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "MarkText について",
+      "title": "MD Studio",
+      "about": "MD Studio について",
       "checkUpdates": "更新の確認...",
       "preferences": "環境設定",
       "services": "サービス",
-      "hide": "MarkText を隠す",
+      "hide": "MD Studio を隠す",
       "hideOthers": "他を隠す",
       "showAll": "すべて表示",
-      "quit": "MarkText を終了"
+      "quit": "MD Studio を終了"
     },
     "view": {
       "view": "表示",
@@ -306,7 +306,7 @@
       "conflict": "移動先に同じ名前の項目が既にあります。名前を変更してからもう一度お試しください。",
       "missing": "移動元または移動先が存在しません。フォルダーを更新してからもう一度お試しください。",
       "permission": "項目を移動できませんでした。フォルダーのアクセス権と、他のアプリケーションが使用していないかを確認してください。",
-      "openElsewhere": "移動する前に、他の MarkText ウィンドウで開いているこのファイルと、このフォルダー内のドキュメントを閉じてください。",
+      "openElsewhere": "移動する前に、他の MD Studio ウィンドウで開いているこのファイルと、このフォルダー内のドキュメントを閉じてください。",
       "destinationOpen": "移動先のパスで既にドキュメントが開かれています。閉じてからもう一度お試しください。"
     }
   },
@@ -423,7 +423,7 @@
   },
   "import": {
     "title": "インポートまたは開く",
-    "description": "ここにドラッグして MarkText にコンテンツをインポート"
+    "description": "ここにドラッグして MD Studio にコンテンツをインポート"
   },
   "preferences": {
     "title": "環境設定",
@@ -458,7 +458,7 @@
         "requiresRestart": "再起動が必要",
         "hideScrollbars": "スクロールバーを隠す",
         "smoothScrolling": "スムーズスクロール",
-        "smoothScrollingNote": "マウスホイールのスクロールをアニメーション表示します。動きを減らすにはオフにしてください。変更を反映するには MarkText を再起動してください。",
+        "smoothScrollingNote": "マウスホイールのスクロールをアニメーション表示します。動きを減らすにはオフにしてください。変更を反映するには MD Studio を再起動してください。",
         "openFilesInNewWindow": "新しいウィンドウでファイルを開く",
         "openFoldersInNewWindow": "新しいウィンドウでフォルダーを開く",
         "zoom": "ズーム",
@@ -650,7 +650,7 @@
         "lastSuccessTime": "最後の成功時刻",
         "invalidScript": "存在する実行可能なスクリプトのパスを入力してください。"
       },
-      "defaultBehavior": "MarkText に画像を貼り付けまたはドラッグした後のデフォルト動作"
+      "defaultBehavior": "MD Studio に画像を貼り付けまたはドラッグした後のデフォルト動作"
     },
     "markdown": {
       "title": "Markdown",
@@ -681,10 +681,10 @@
           "simple": "シンプル"
         },
         "mermaidLightTheme": {
-          "title": "MarkText のライトテーマ用 Mermaid テーマ"
+          "title": "MD Studio のライトテーマ用 Mermaid テーマ"
         },
         "mermaidDarkTheme": {
-          "title": "MarkText のダークテーマ用 Mermaid テーマ"
+          "title": "MD Studio のダークテーマ用 Mermaid テーマ"
         },
         "plantumlServer": {
           "title": "PlantUML サーバーの URL"
@@ -803,12 +803,12 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "著作権貢献者"
+    "copyright": "Copyright © {year} MD Studio",
+    "copyrightContributors": "Open-source under MIT (derived from MarkText)"
   },
   "commands": {
     "mt": {
-      "hide": "MarkText を隠す",
+      "hide": "MD Studio を隠す",
       "hideOthers": "他を隠す"
     },
     "file": {
@@ -963,7 +963,7 @@
     "dontSave": "保存しない",
     "fileExists": "ファイルが既に存在します: {filename}",
     "importWarning": "インポート警告",
-    "installPandoc": "Pandoc が見つかりません。インストールするか、環境変数 MARKTEXT_PANDOC に pandoc の実行ファイルのパスを設定して MarkText を再起動してください。",
+    "installPandoc": "Pandoc が見つかりません。インストールするか、環境変数 MARKTEXT_PANDOC に pandoc の実行ファイルのパスを設定して MD Studio を再起動してください。",
     "exportWarning": "エクスポートの警告",
     "exportWarningMore": "…ほか {count} 件",
     "replace": "置換",
@@ -978,7 +978,7 @@
     "configSchemaViolation": "設定スキーマ違反",
     "copyError": "コピーエラー",
     "initializationFailed": "初期化に失敗しました {hint}",
-    "otherInstanceDetected": "MarkText の別のインスタンスが既に実行中です",
+    "otherInstanceDetected": "MD Studio の別のインスタンスが既に実行中です",
     "startupError": "起動エラー",
     "terminatedDueToError": "エラーにより終了",
     "unexpectedMainProcess": "予期しないメインプロセスエラー",

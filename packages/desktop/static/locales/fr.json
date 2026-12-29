@@ -112,21 +112,21 @@
       "reportBug": "Signaler un bug",
       "viewSource": "Voir le code source",
       "followUs": "Suivez-nous",
-      "support": "Soutenir MarkText",
+      "support": "Soutenir MD Studio",
       "license": "Licence",
       "about": "À propos",
       "checkUpdates": "Vérifier les mises à jour"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "À propos de MarkText",
+      "title": "MD Studio",
+      "about": "À propos de MD Studio",
       "checkUpdates": "Vérifier les mises à jour...",
       "preferences": "Préférences",
       "services": "Services",
-      "hide": "Masquer MarkText",
+      "hide": "Masquer MD Studio",
       "hideOthers": "Masquer les autres",
       "showAll": "Tout afficher",
-      "quit": "Quitter MarkText"
+      "quit": "Quitter MD Studio"
     },
     "view": {
       "view": "Affichage",
@@ -306,7 +306,7 @@
       "conflict": "La destination contient déjà un élément portant ce nom. Renommez-le avant de réessayer.",
       "missing": "La source ou la destination n’existe plus. Actualisez le dossier et réessayez.",
       "permission": "Impossible de déplacer l’élément. Vérifiez les autorisations du dossier et si une autre application l’utilise.",
-      "openElsewhere": "Avant de le déplacer, fermez ce fichier et tous les documents de ce dossier ouverts dans d’autres fenêtres MarkText.",
+      "openElsewhere": "Avant de le déplacer, fermez ce fichier et tous les documents de ce dossier ouverts dans d’autres fenêtres MD Studio.",
       "destinationOpen": "Un document est déjà ouvert à l’emplacement de destination. Fermez-le avant de réessayer."
     }
   },
@@ -423,7 +423,7 @@
   },
   "import": {
     "title": "Importer ou ouvrir",
-    "description": "Glissez-déposez ici pour importer votre contenu dans MarkText"
+    "description": "Glissez-déposez ici pour importer votre contenu dans MD Studio"
   },
   "preferences": {
     "title": "Préférences",
@@ -458,7 +458,7 @@
         "requiresRestart": "Nécessite un redémarrage",
         "hideScrollbars": "Masquer les barres de défilement",
         "smoothScrolling": "Défilement fluide",
-        "smoothScrollingNote": "Animer le défilement à la molette. Désactivez pour réduire les mouvements. Redémarrez MarkText pour appliquer les modifications.",
+        "smoothScrollingNote": "Animer le défilement à la molette. Désactivez pour réduire les mouvements. Redémarrez MD Studio pour appliquer les modifications.",
         "openFilesInNewWindow": "Ouvrir les fichiers dans une nouvelle fenêtre",
         "openFoldersInNewWindow": "Ouvrir les dossiers dans une nouvelle fenêtre",
         "zoom": "Zoom",
@@ -650,7 +650,7 @@
         "lastSuccessTime": "Dernière heure de succès",
         "invalidScript": "Saisissez le chemin d’un script existant et exécutable."
       },
-      "defaultBehavior": "Comportement par défaut après avoir collé ou glissé une image dans MarkText"
+      "defaultBehavior": "Comportement par défaut après avoir collé ou glissé une image dans MD Studio"
     },
     "markdown": {
       "title": "Markdown",
@@ -681,10 +681,10 @@
           "simple": "Simple"
         },
         "mermaidLightTheme": {
-          "title": "Thème Mermaid pour les thèmes clairs de MarkText"
+          "title": "Thème Mermaid pour les thèmes clairs de MD Studio"
         },
         "mermaidDarkTheme": {
-          "title": "Thème Mermaid pour les thèmes sombres de MarkText"
+          "title": "Thème Mermaid pour les thèmes sombres de MD Studio"
         },
         "plantumlServer": {
           "title": "URL du serveur PlantUML"
@@ -803,12 +803,12 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Contributeurs aux droits d'auteur"
+    "copyright": "Copyright © {year} MD Studio",
+    "copyrightContributors": "Open-source under MIT (derived from MarkText)"
   },
   "commands": {
     "mt": {
-      "hide": "Masquer MarkText",
+      "hide": "Masquer MD Studio",
       "hideOthers": "Masquer les autres"
     },
     "file": {
@@ -963,7 +963,7 @@
     "dontSave": "Ne pas enregistrer",
     "fileExists": "Le fichier existe déjà : {filename}",
     "importWarning": "Avertissement d'importation",
-    "installPandoc": "Pandoc est introuvable. Installez-le, ou définissez la variable d'environnement MARKTEXT_PANDOC sur le chemin du binaire pandoc, puis redémarrez MarkText.",
+    "installPandoc": "Pandoc est introuvable. Installez-le, ou définissez la variable d'environnement MARKTEXT_PANDOC sur le chemin du binaire pandoc, puis redémarrez MD Studio.",
     "exportWarning": "Avertissement d'exportation",
     "exportWarningMore": "…et {count} de plus",
     "replace": "Remplacer",
@@ -978,7 +978,7 @@
     "configSchemaViolation": "Violation du schéma de configuration",
     "copyError": "Erreur de copie",
     "initializationFailed": "Échec de l'initialisation {hint}",
-    "otherInstanceDetected": "Une autre instance de MarkText détectée en cours d'exécution",
+    "otherInstanceDetected": "Une autre instance de MD Studio détectée en cours d'exécution",
     "startupError": "Erreur de démarrage",
     "terminatedDueToError": "Terminé en raison d'une erreur",
     "unexpectedMainProcess": "Erreur inattendue du processus principal",

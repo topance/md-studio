@@ -113,7 +113,7 @@
             @change="setPref('tocPosition', ($event.target as HTMLSelectElement).value)"
           >
             <option value="left">
-              左侧（与文件树合并，Typora 风格）
+              左侧（与文件树合并）
             </option>
             <option value="right">
               右侧独立面板

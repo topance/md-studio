@@ -199,7 +199,7 @@
             :disabled="followSystemTheme"
             @change="setPref('theme', ($event.target as HTMLSelectElement).value)"
           >
-            <optgroup label="Typora 经典主题">
+            <optgroup label="经典主题">
               <option
                 v-for="item in typoraClassicThemes"
                 :key="item.name"
