@@ -33,7 +33,7 @@ import { useSettingLocation } from '@/prefComponents/settingLocation'
 import { DEFAULT_STYLE } from '@/config'
 import { isMac } from '@/util'
 import { useI18n } from 'vue-i18n'
-import '@/prefComponents/common/typoraForm.css'
+import '@/prefComponents/common/prefForm.css'
 
 useSettingLocation()
 const route = useRoute()

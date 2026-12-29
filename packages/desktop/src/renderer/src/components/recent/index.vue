@@ -7,14 +7,14 @@
       <div class="action-row">
         <button
           type="button"
-          class="button-primary typora-empty-btn"
+          class="button-primary studio-empty-btn"
           @click="newFile"
         >
           {{ t('recent.newFile') }}
         </button>
         <button
           type="button"
-          class="button typora-empty-btn"
+          class="button studio-empty-btn"
           @click="openFolder"
         >
           {{ t('sideBar.tree.openFolder') }}
@@ -68,7 +68,7 @@ const openFolder = () => {
   gap: 10px;
 }
 
-.typora-empty-btn {
+.studio-empty-btn {
   font-size: 13px;
   padding: 6px 16px;
   border-radius: 4px;

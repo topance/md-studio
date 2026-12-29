@@ -1,5 +1,5 @@
 <template>
-  <footer class="typora-status-bar">
+  <footer class="studio-status-bar">
     <div class="status-left">
       <icon-tooltip
         :content="t('menu.view.toggleSidebar')"
@@ -137,7 +137,7 @@ const toggleSourceCode = (): void => {
 
 <style scoped>
 /* Seamless Typora footer: blends directly into the editor canvas without any dividing line */
-.typora-status-bar {
+.studio-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;

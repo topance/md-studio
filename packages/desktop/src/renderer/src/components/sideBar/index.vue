@@ -7,7 +7,7 @@
   >
     <div
       v-if="rightColumn !== 'search'"
-      class="sidebar-header typora-sidebar-tabs"
+      class="sidebar-header studio-sidebar-tabs"
     >
       <button
         type="button"
@@ -193,7 +193,7 @@ const returnToFiles = (): void => {
 }
 
 /* Typora iconic centered two-column "文件 | 大纲" header with dark charcoal indicator */
-.typora-sidebar-tabs {
+.studio-sidebar-tabs {
   display: flex;
   align-items: stretch;
   flex-shrink: 0;

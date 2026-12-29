@@ -2,7 +2,7 @@
   <button
     v-if="visible"
     type="button"
-    class="typora-code-copy-btn"
+    class="studio-code-copy-btn"
     :class="{ copied }"
     :style="btnStyle"
     :title="copied ? '已复制代码' : '复制代码'"
@@ -131,7 +131,7 @@ const bind = (): void => {
 
   const onMouseMove = (event: MouseEvent): void => {
     const target = event.target as HTMLElement | null
-    if (target?.closest('.typora-code-copy-btn')) {
+    if (target?.closest('.studio-code-copy-btn')) {
       if (hideTimer) {
         clearTimeout(hideTimer)
         hideTimer = null
@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.typora-code-copy-btn {
+.studio-code-copy-btn {
   position: absolute;
   z-index: 35;
   appearance: none;
@@ -225,12 +225,12 @@ onBeforeUnmount(() => {
   transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
-.typora-code-copy-btn:hover {
+.studio-code-copy-btn:hover {
   color: var(--editorColor, #222222);
   border-color: var(--editorColor30, #b8bec5);
 }
 
-.typora-code-copy-btn.copied {
+.studio-code-copy-btn.copied {
   color: var(--themeColor, #4183c4);
   border-color: var(--themeColor40, rgba(65, 131, 196, 0.45));
 }

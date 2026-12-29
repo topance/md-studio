@@ -2,7 +2,7 @@
   <div
     v-if="visible"
     ref="barRef"
-    class="typora-table-bar"
+    class="studio-table-bar"
     :style="barStyle"
     @mousedown.prevent
   >
@@ -427,7 +427,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.typora-table-bar {
+.studio-table-bar {
   position: absolute;
   z-index: 40;
   display: inline-flex;

@@ -2,7 +2,7 @@
   <nav
     v-if="visible"
     ref="barRef"
-    class="typora-menubar"
+    class="studio-menubar"
     role="menubar"
     aria-label="Application Menu"
   >
@@ -124,7 +124,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.typora-menubar {
+.studio-menubar {
   position: relative;
   z-index: 1500;
   display: flex;

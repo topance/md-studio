@@ -1,7 +1,7 @@
 <template>
   <ul
     ref="listRef"
-    class="typora-menu-popup"
+    class="studio-menu-popup"
     :class="{ 'has-check-col': useLeftCheckCol, 'is-submenu': isSubmenu }"
     role="menu"
     @mousedown.stop
@@ -12,12 +12,12 @@
     >
       <li
         v-if="item.type === 'separator'"
-        class="typora-menu-sep"
+        class="studio-menu-sep"
         role="separator"
       />
       <li
         v-else
-        class="typora-menu-item"
+        class="studio-menu-item"
         :class="{
           disabled: !item.enabled,
           'has-sub': hasSubmenu(item),
@@ -204,7 +204,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.typora-menu-popup {
+.studio-menu-popup {
   position: absolute;
   top: 100%;
   left: 0;
@@ -224,19 +224,19 @@ onMounted(() => {
   user-select: none;
 }
 
-.typora-menu-popup.is-submenu {
+.studio-menu-popup.is-submenu {
   top: -5px;
   left: calc(100% - 2px);
   margin-top: 0;
 }
 
-.typora-menu-sep {
+.studio-menu-sep {
   height: 1px;
   margin: 4px 0;
   background: var(--editorColor10, rgba(0, 0, 0, 0.09));
 }
 
-.typora-menu-item {
+.studio-menu-item {
   position: relative;
   display: flex;
   align-items: center;
@@ -248,16 +248,16 @@ onMounted(() => {
   transition: background-color 0.08s ease;
 }
 
-.typora-menu-popup.has-check-col .typora-menu-item {
+.studio-menu-popup.has-check-col .studio-menu-item {
   padding-left: 8px;
 }
 
-.typora-menu-item:hover:not(.disabled),
-.typora-menu-item.open:not(.disabled) {
+.studio-menu-item:hover:not(.disabled),
+.studio-menu-item.open:not(.disabled) {
   background: var(--floatHoverColor, rgba(0, 0, 0, 0.06));
 }
 
-.typora-menu-item.disabled {
+.studio-menu-item.disabled {
   opacity: 0.42;
   cursor: default;
 }

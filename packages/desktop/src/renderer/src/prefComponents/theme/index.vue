@@ -12,14 +12,14 @@
           <div class="theme-head-actions">
             <button
               type="button"
-              class="typora-pref-btn"
+              class="studio-pref-btn"
               @click="openThemeFolder"
             >
               {{ t('preferences.theme.openThemeFolder') }}
             </button>
             <button
               type="button"
-              class="typora-pref-btn"
+              class="studio-pref-btn"
               @click="openPicker('theme')"
             >
               {{ t('preferences.theme.moreThemes') }}
@@ -38,19 +38,19 @@
         <section id="setting-theme">
           <div
             v-if="!followSystemTheme"
-            class="typora-theme-gallery"
+            class="studio-theme-gallery"
           >
             <button
               v-for="item in typoraClassicThemes"
               :key="item.name"
               type="button"
-              class="typora-theme-card"
+              class="studio-theme-card"
               :class="{ active: theme === item.name }"
               :aria-pressed="theme === item.name"
               @click="onSelectChange('theme', item.name)"
             >
               <theme-preview :name="item.name" />
-              <div class="typora-theme-card-foot">
+              <div class="studio-theme-card-foot">
                 <span>{{ themeLabel(item.name) }}</span>
                 <span
                   v-if="theme === item.name"
@@ -216,7 +216,7 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   gap: 8px;
 }
 
-.typora-pref-btn {
+.studio-pref-btn {
   appearance: none;
   border: 1px solid var(--editorColor10);
   background: var(--editorBgColor);
@@ -229,19 +229,19 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
-.typora-pref-btn:hover {
+.studio-pref-btn:hover {
   border-color: var(--themeColor);
   color: var(--themeColor);
 }
 
-.typora-theme-gallery {
+.studio-theme-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 10px;
 }
 
-.typora-theme-card {
+.studio-theme-card {
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -256,27 +256,27 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.typora-theme-card:hover {
+.studio-theme-card:hover {
   border-color: var(--themeColor);
 }
 
-.typora-theme-card.active {
+.studio-theme-card.active {
   border-color: var(--themeColor);
   box-shadow: 0 0 0 2px var(--themeColor10, rgba(65, 131, 196, 0.22));
 }
 
-.typora-theme-card .theme-preview {
+.studio-theme-card .theme-preview {
   border-radius: 0;
   padding: 10px 12px;
   gap: 3px;
   font-size: 11.5px;
 }
 
-.typora-theme-card .theme-preview strong {
+.studio-theme-card .theme-preview strong {
   font-size: 18px;
 }
 
-.typora-theme-card-foot {
+.studio-theme-card-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;

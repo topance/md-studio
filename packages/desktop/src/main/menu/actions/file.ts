@@ -162,7 +162,7 @@ const handleResponseForExport = async(e: IpcMainEvent, payload: ExportPayload): 
         if (!content) {
           throw new Error('No HTML content found.')
         }
-        const tmpHtmlPath = path.join(os.tmpdir(), `marktext-export-${randomUUID()}.html`)
+        const tmpHtmlPath = path.join(os.tmpdir(), `md-studio-export-${randomUUID()}.html`)
         await fsWriteFile(tmpHtmlPath, content, 'utf8')
         const captureWin = new BrowserWindow({
           width: 960,

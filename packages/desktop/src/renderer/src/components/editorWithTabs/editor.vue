@@ -16,13 +16,13 @@
       ref="editorRef"
       class="editor-component"
     />
-    <typora-table-bar
+    <table-bar
       v-if="!sourceCode"
       :editor="editor"
       :container="editorRef"
       :read-only="!!currentFile?.readOnly"
     />
-    <typora-code-copy
+    <code-copy
       v-if="!sourceCode"
       :editor="editor"
       :container="editorRef"
@@ -144,8 +144,8 @@ import { captureRenderedDiagrams } from '@/util/diagramSnapshot'
 import { applyCursor, isIndexCursor } from '@/util/cursor'
 import EditorSearch from '../search/index.vue'
 import MediaViewer from '../mediaViewer/index.vue'
-import TyporaTableBar from './typoraTableBar.vue'
-import TyporaCodeCopy from './typoraCodeCopy.vue'
+import TableBar from './tableBar.vue'
+import CodeCopy from './codeCopy.vue'
 import bus from '@/bus'
 import { DEFAULT_EDITOR_FONT_FAMILY, DEFAULT_CODE_FONT_FAMILY } from '@/config'
 import notice from '@/services/notification'

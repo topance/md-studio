@@ -1,6 +1,6 @@
 <template>
   <div class="app-shell">
-    <typora-menu-bar />
+    <app-menu-bar />
     <div class="editor-container">
       <side-bar v-if="init" />
 
@@ -52,7 +52,7 @@ import EditorWithTabs from '@/components/editorWithTabs/index.vue'
 import TitleBar from '@/components/titleBar/index.vue'
 import SideBar from '@/components/sideBar/index.vue'
 import StatusBar from '@/components/statusBar/index.vue'
-import TyporaMenuBar from '@/components/menuBar/index.vue'
+import AppMenuBar from '@/components/menuBar/index.vue'
 import AboutDialog from '@/components/about/index.vue'
 import CommandPalette from '@/components/commandPalette/index.vue'
 import ExportSettingDialog from '@/components/exportSettings/index.vue'

@@ -15,13 +15,13 @@
 
 <script setup lang="ts">
 import type { PreferenceCategoryId } from './categories'
-import FilesPage from './typora/filesPage.vue'
-import EditorPage from './typora/editorPage.vue'
-import ImagePage from './typora/imagePage.vue'
-import MarkdownPage from './typora/markdownPage.vue'
-import ExportPage from './typora/exportPage.vue'
-import AppearancePage from './typora/appearancePage.vue'
-import GeneralPage from './typora/generalPage.vue'
+import FilesPage from './sections/filesPage.vue'
+import EditorPage from './sections/editorPage.vue'
+import ImagePage from './sections/imagePage.vue'
+import MarkdownPage from './sections/markdownPage.vue'
+import ExportPage from './sections/exportPage.vue'
+import AppearancePage from './sections/appearancePage.vue'
+import GeneralPage from './sections/generalPage.vue'
 
 defineProps<{ category: PreferenceCategoryId }>()
 </script>
