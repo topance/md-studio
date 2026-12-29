@@ -1,6 +1,6 @@
-# MarkText 桌面版
+# MD Studio
 
-一款轻量、简洁的本地 Markdown 文档查看与编辑桌面工具，基于开源 MIT 协议的 [MarkText](https://github.com/marktext/marktext) 构建。
+一款轻量、简洁的本地 Markdown 文档查看与编辑桌面工具。
 
 ## 主要功能
 

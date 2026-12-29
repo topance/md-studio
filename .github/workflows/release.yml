@@ -73,7 +73,7 @@ jobs:
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: marktext-desktop-win-x64
+          name: md-studio-win-x64
           retention-days: 14
           if-no-files-found: error
           path: |
