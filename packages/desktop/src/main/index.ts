@@ -48,8 +48,8 @@ const initializeLogger = (env: AppEnvironment): void => {
 initializeLogger(appEnvironment)
 
 crashReporter.start({
-  companyName: '',
-  productName: 'MarkText',
+  companyName: 'MD Studio',
+  productName: 'MD Studio',
   uploadToServer: false, // collect locally
   compress: true
 })
@@ -91,7 +91,7 @@ registerSandboxIpcHandlers({
   }
 })
 
-electronApp.setAppUserModelId('com.electron.marktext')
+electronApp.setAppUserModelId('com.topance.md-studio')
 
 app.on('browser-window-created', (_, window) => {
   optimizer.watchWindowShortcuts(window)

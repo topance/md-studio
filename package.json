@@ -1,9 +1,9 @@
 {
-  "name": "marktext-monorepo",
+  "name": "md-studio-monorepo",
   "version": "0.1.2",
-  "description": "MarkText monorepo root",
+  "description": "MD Studio monorepo root",
   "private": true,
-  "homepage": "https://github.com/marktext/marktext",
+  "homepage": "https://github.com/topance/md-studio",
   "packageManager": "pnpm@10.33.4",
   "engines": {
     "node": ">=22.12.0",
