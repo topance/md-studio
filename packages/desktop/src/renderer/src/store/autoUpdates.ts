@@ -5,7 +5,7 @@ export const useAutoUpdatesStore = defineStore('autoUpdates', () => {
   function LISTEN_FOR_UPDATE(): void {
     window.electron.ipcRenderer.on('mt::UPDATE_ERROR', (_e, message) => {
       notice.notify({
-        title: 'Update',
+        title: '检查更新失败',
         type: 'error',
         time: 10000,
         message: String(message ?? '')
@@ -13,22 +13,23 @@ export const useAutoUpdatesStore = defineStore('autoUpdates', () => {
     })
     window.electron.ipcRenderer.on('mt::UPDATE_NOT_AVAILABLE', (_e, message) => {
       notice.notify({
-        title: 'Update not Available',
+        title: '检查更新',
         type: 'primary',
         message: String(message ?? '')
       })
     })
     window.electron.ipcRenderer.on('mt::UPDATE_DOWNLOADED', (_e, message) => {
       notice.notify({
-        title: 'Update Downloaded',
+        title: '更新进度',
         type: 'info',
+        time: 8000,
         message: String(message ?? '')
       })
     })
     window.electron.ipcRenderer.on('mt::UPDATE_AVAILABLE', (_e, message) => {
       notice
         .notify({
-          title: 'Update Available',
+          title: '发现新版本',
           type: 'primary',
           message: String(message ?? ''),
           showConfirm: true

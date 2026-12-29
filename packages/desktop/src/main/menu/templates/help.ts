@@ -1,42 +1,23 @@
-import path from 'path'
 import { shell, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
-import { isFile } from 'common/filesystem'
 import * as actions from '../actions/help'
 import { checkUpdates } from '../actions/marktext'
 import { t } from '../../i18n'
 
-const isUpdatable = (): boolean => {
-  // TODO: If not updatable, allow to check whether there is a new version available.
-
-  const resFile = isFile(path.join(process.resourcesPath, 'app-update.yml'))
-  if (!resFile) {
-    return false
-  } else if (process.env.APPIMAGE) {
-    return true
-  } else if (process.platform === 'win32' && isFile(path.join(process.resourcesPath, 'md.ico'))) {
-    // Windows is a little but tricky. The update resource file is always available and
-    // there is no way to check the target type at runtime (electron-builder#4119).
-    // As workaround we check whether "md.ico" exists that is only included in the setup.
-    return true
-  }
-
-  return false
-}
+const REPO_URL = 'https://github.com/topance/md-studio'
+const PROFILE_URL = 'https://github.com/topance'
 
 export default function(): MenuItemConstructorOptions {
   const submenu: MenuItemConstructorOptions[] = [
     {
       label: t('menu.help.markdownReference'),
       click() {
-        shell.openExternal(
-          'https://marktext.me/docs/markdown-syntax'
-        )
+        shell.openExternal('https://commonmark.org/help/')
       }
     },
     {
       label: t('menu.help.changelog'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/releases')
+        shell.openExternal(`${REPO_URL}/releases`)
       }
     },
     {
@@ -45,13 +26,13 @@ export default function(): MenuItemConstructorOptions {
     {
       label: t('menu.help.followUs'),
       click() {
-        shell.openExternal('https://twitter.com/marktextapp')
+        shell.openExternal(PROFILE_URL)
       }
     },
     {
       label: t('menu.help.support'),
       click() {
-        shell.openExternal('https://github.com/sponsors/marktext')
+        shell.openExternal(REPO_URL)
       }
     },
     {
@@ -60,19 +41,19 @@ export default function(): MenuItemConstructorOptions {
     {
       label: t('menu.help.askQuestion'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/discussions')
+        shell.openExternal(`${REPO_URL}/issues`)
       }
     },
     {
       label: t('menu.help.reportBug'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/issues')
+        shell.openExternal(`${REPO_URL}/issues/new`)
       }
     },
     {
       label: t('menu.help.viewSource'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext')
+        shell.openExternal(REPO_URL)
       }
     },
     {
@@ -81,7 +62,7 @@ export default function(): MenuItemConstructorOptions {
     {
       label: t('menu.help.license'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/blob/develop/LICENSE')
+        shell.openExternal(`${REPO_URL}/blob/develop/LICENSE`)
       }
     }
   ]
@@ -92,19 +73,17 @@ export default function(): MenuItemConstructorOptions {
     submenu
   }
 
-  if (isUpdatable()) {
-    submenu.push(
-      {
-        type: 'separator'
-      },
-      {
-        label: t('menu.help.checkUpdates'),
-        click(_menuItem, browserWindow) {
-          checkUpdates((browserWindow as BrowserWindow | undefined) ?? null)
-        }
+  submenu.push(
+    {
+      type: 'separator'
+    },
+    {
+      label: t('menu.help.checkUpdates'),
+      click(_menuItem, browserWindow) {
+        checkUpdates((browserWindow as BrowserWindow | undefined) ?? null)
       }
-    )
-  }
+    }
+  )
 
   if (process.platform !== 'darwin') {
     submenu.push(
