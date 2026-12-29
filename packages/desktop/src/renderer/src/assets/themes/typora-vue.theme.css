@@ -1,0 +1,227 @@
+:root {
+  --themeColor: #42b983;
+  --themeColor90: rgba(66, 185, 131, 0.9);
+  --themeColor80: rgba(66, 185, 131, 0.8);
+  --themeColor70: rgba(66, 185, 131, 0.7);
+  --themeColor60: rgba(66, 185, 131, 0.6);
+  --themeColor50: rgba(66, 185, 131, 0.5);
+  --themeColor40: rgba(66, 185, 131, 0.4);
+  --themeColor30: rgba(66, 185, 131, 0.3);
+  --themeColor20: rgba(66, 185, 131, 0.16);
+  --themeColor10: rgba(66, 185, 131, 0.08);
+  --highlightThemeColor: #42b983;
+
+  --highlightColor: rgba(66, 185, 131, 0.25);
+  --selectionColor: rgba(66, 185, 131, 0.2);
+  --editorColor: #34495e;
+  --editorColor80: #2c3e50;
+  --editorColor60: #4c6278;
+  --editorColor50: #7f8c8d;
+  --editorColor40: #95a5a6;
+  --editorColor30: #bdc3c7;
+  --editorColor10: #eaecef;
+  --editorColor04: #f8f8f8;
+  --editorBgColor: #ffffff;
+  --deleteColor: #e74c3c;
+  --iconColor: #64748b;
+  --codeBgColor: #f8f8f8;
+  --codeBlockBgColor: #f8f8f8;
+  --codeBlockColor: #525252;
+  --footnoteBgColor: #f8f8f8;
+  --inputBgColor: #ffffff;
+  --focusColor: #42b983;
+
+  --buttonFontColor: #34495e;
+  --buttonBgColor: #ffffff;
+  --buttonBorder: 1px solid #dcdfe6;
+  --buttonShadow: none;
+  --buttonFontColorHover: #2c3e50;
+  --buttonBgColorHover: #f4f7f6;
+  --buttonBorderHover: 1px solid #c8d6d0;
+  --buttonFontColorActive: #2c3e50;
+  --buttonBgColorActive: #eaf2ee;
+  --buttonBorderActive: 1px solid #b5cbc1;
+  --buttonFocusBorder: 1px solid #42b983;
+
+  --buttonPrimaryFontColor: #ffffff;
+  --buttonPrimaryBgColor: #42b983;
+  --buttonPrimaryBorder: none;
+  --buttonPrimaryShadow: none;
+  --buttonPrimaryFontColorHover: #ffffff;
+  --buttonPrimaryBgColorHover: #38a373;
+  --buttonPrimaryBorderHover: none;
+  --buttonPrimaryFontColorActive: #ffffff;
+  --buttonPrimaryBgColorActive: #2f8d63;
+  --buttonPrimaryBorderActive: none;
+  --buttonPrimaryFocusBorder: none;
+  --buttonPrimaryFocusShadow: 0 0 0 2px rgba(66, 185, 131, 0.35);
+
+  --tableBorderColor: #dfe2e5;
+  --headingColor: #2c3e50;
+  --h1Color: #2c3e50;
+  --h2Color: #2c3e50;
+  --h3Color: #2c3e50;
+  --h4Color: #2c3e50;
+  --h5Color: #34495e;
+  --h6Color: #7f8c8d;
+  --blockquoteTextColor: #6a7c8c;
+  --blockquoteBorderColor: #42b983;
+  --hrColor: #eaecef;
+  --linkColor: #42b983;
+  --strongColor: #2c3e50;
+  --emColor: #34495e;
+  --listMarkerColor: #42b983;
+
+  --sideBarColor: #34495e;
+  --sideBarIconColor: #64748b;
+  --sideBarTitleColor: #2c3e50;
+  --sideBarTextColor: #7f8c8d;
+  --sideBarBgColor: #fafafa;
+  --sideBarItemHoverBgColor: rgba(66, 185, 131, 0.08);
+  --itemBgColor: #eaecef;
+
+  --floatFontColor: #34495e;
+  --floatBgColor: #ffffff;
+  --floatHoverColor: rgba(66, 185, 131, 0.08);
+  --floatBorderColor: #e5e8eb;
+  --floatShadow: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --maskColor: rgba(255, 255, 255, 0.8);
+  --editorAreaWidth: 860px;
+
+  --theme-color: var(--themeColor);
+  --highlight-color: var(--highlightColor);
+  --selection-color: var(--selectionColor);
+  --editor-color: var(--editorColor);
+  --editor-color-80: var(--editorColor80);
+  --editor-color-50: var(--editorColor50);
+  --editor-color-30: var(--editorColor30);
+  --editor-color-10: var(--editorColor10);
+  --editor-color-04: var(--editorColor04);
+  --editor-bg-color: var(--editorBgColor);
+  --editor-area-width: var(--editorAreaWidth);
+  --delete-color: var(--deleteColor);
+  --icon-color: var(--iconColor);
+  --code-block-bg-color: var(--codeBlockBgColor);
+  --code-block-color: var(--codeBlockColor);
+  --table-border-color: var(--tableBorderColor);
+  --input-bg-color: var(--inputBgColor);
+  --button-font-color: var(--buttonFontColor);
+  --button-bg-color: var(--buttonBgColor);
+  --button-border: var(--buttonBorder);
+  --button-bg-color-hover: var(--buttonBgColorHover);
+  --button-border-hover: var(--buttonBorderHover);
+  --button-bg-color-active: var(--buttonBgColorActive);
+  --button-border-active: var(--buttonBorderActive);
+  --button-border-focus: var(--button-border);
+  --float-bg-color: var(--floatBgColor);
+  --float-hover-color: var(--floatHoverColor);
+  --float-border-color: var(--floatBorderColor);
+  --float-shadow: var(--floatShadow);
+  --link-color: var(--linkColor);
+  --h1-color: var(--h1Color);
+  --h2-color: var(--h2Color);
+  --h3-color: var(--h3Color);
+  --h4-color: var(--h4Color);
+  --h5-color: var(--h5Color);
+  --h6-color: var(--h6Color);
+  --blockquote-text-color: var(--blockquoteTextColor);
+  --blockquote-border-color: var(--blockquoteBorderColor);
+  --strong-color: var(--strongColor);
+  --em-color: var(--emColor);
+  --list-marker-color: var(--listMarkerColor);
+  --hr-color: var(--hrColor);
+}
+
+.mu-editor {
+  font-family: 'Source Sans Pro', 'Open Sans', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #34495e;
+  line-height: 1.65;
+}
+
+.mu-container {
+  max-width: var(--editor-area-width, 860px);
+  padding: 24px 36px 120px 56px;
+}
+
+.mu-container h1 {
+  font-size: 2.1em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eaecef;
+}
+
+.mu-container h2 {
+  font-size: 1.65em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eaecef;
+}
+
+.mu-container blockquote {
+  padding: 6px 16px;
+  color: #6a7c8c;
+  background-color: rgba(66, 185, 131, 0.06);
+  border-radius: 0 3px 3px 0;
+}
+
+.mu-container blockquote::before {
+  left: 0;
+  width: 4px;
+  background: #42b983;
+}
+
+.mu-thematic-break:not(.mu-active, :has(> .mu-thematic-break-content :is(.mu-highlight, .mu-selection)))::before {
+  height: 2px;
+  background: #eaecef;
+  border: none !important;
+}
+
+code.mu-inline-rule {
+  background-color: #f8f8f8;
+  border-radius: 3px;
+  padding: 2px 5px;
+  font-size: 0.88em;
+  color: #e96900;
+}
+
+.mu-code-block,
+.mu-frontmatter {
+  background-color: #f8f8f8 !important;
+  border: 1px solid #eaecef !important;
+  border-radius: 3px;
+  padding: 10px 14px;
+}
+
+.mu-table-inner tr:nth-child(2n) {
+  background-color: #f8f9fa;
+}
+
+li.mu-task-list-item > input[type='checkbox']::before,
+li.mu-task-list-item > span.mu-task-list-checkbox::before {
+  width: 15px;
+  height: 15px;
+  top: 0;
+  left: 0;
+  border-radius: 3px;
+  border: 1.5px solid #b8c4ce;
+  background-color: #ffffff;
+}
+
+li.mu-task-list-item > input.mu-checkbox-checked::before,
+li.mu-task-list-item > span.mu-checkbox-checked::before {
+  border-color: #42b983;
+  background-color: #42b983;
+  box-shadow: none;
+}
+
+li.mu-task-list-item > input::after,
+li.mu-task-list-item > span.mu-task-list-checkbox::after {
+  top: 2px;
+  left: 4px;
+  width: 7px;
+  height: 4px;
+  border-color: #ffffff;
+}
+
+.side-bar {
+  background: #fafafa !important;
+  border-right: 1px solid #eaecef !important;
+}

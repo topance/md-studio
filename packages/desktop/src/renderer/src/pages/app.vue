@@ -1,39 +1,43 @@
 <template>
-  <div class="editor-container">
-    <side-bar v-if="init" />
+  <div class="app-shell">
+    <typora-menu-bar />
+    <div class="editor-container">
+      <side-bar v-if="init" />
 
-    <div class="editor-middle">
-      <title-bar
-        :project="projectTree"
-        :pathname="pathname"
-        :filename="filename"
-        :active="windowActive"
-        :word-count="wordCount"
-        :selection-word-count="selectionWordCount"
-        :platform="platform"
-        :is-saved="isSaved"
-      />
+      <div class="editor-middle">
+        <title-bar
+          :project="projectTree"
+          :pathname="pathname"
+          :filename="filename"
+          :active="windowActive"
+          :word-count="wordCount"
+          :selection-word-count="selectionWordCount"
+          :platform="platform"
+          :is-saved="isSaved"
+        />
 
-      <div
-        v-if="!init"
-        class="editor-placeholder"
-      />
-      <recent v-if="!hasCurrentFile && init" />
-      <editor-with-tabs
-        v-if="hasCurrentFile && init"
-        :markdown="markdown"
-        :cursor="cursor"
-        :muya-index-cursor="muyaIndexCursor"
-        :source-code="sourceCode && !currentFile?.readOnly"
-        :show-tab-bar="showTabBar"
-        :text-direction="textDirection"
-        :platform="platform"
-      />
-      <command-palette />
-      <about-dialog />
-      <export-setting-dialog />
-      <rename />
-      <import-modal />
+        <div
+          v-if="!init"
+          class="editor-placeholder"
+        />
+        <recent v-if="!hasCurrentFile && init" />
+        <editor-with-tabs
+          v-if="hasCurrentFile && init"
+          :markdown="markdown"
+          :cursor="cursor"
+          :muya-index-cursor="muyaIndexCursor"
+          :source-code="sourceCode && !currentFile?.readOnly"
+          :show-tab-bar="showTabBar"
+          :text-direction="textDirection"
+          :platform="platform"
+        />
+        <status-bar v-if="init" />
+        <command-palette />
+        <about-dialog />
+        <export-setting-dialog />
+        <rename />
+        <import-modal />
+      </div>
     </div>
   </div>
 </template>
@@ -47,6 +51,8 @@ import Recent from '@/components/recent/index.vue'
 import EditorWithTabs from '@/components/editorWithTabs/index.vue'
 import TitleBar from '@/components/titleBar/index.vue'
 import SideBar from '@/components/sideBar/index.vue'
+import StatusBar from '@/components/statusBar/index.vue'
+import TyporaMenuBar from '@/components/menuBar/index.vue'
 import AboutDialog from '@/components/about/index.vue'
 import CommandPalette from '@/components/commandPalette/index.vue'
 import ExportSettingDialog from '@/components/exportSettings/index.vue'
@@ -250,17 +256,25 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--editorBgColor);
+}
 .editor-placeholder,
 .editor-container {
   display: flex;
   flex-direction: row;
-  position: absolute;
-  width: 100vw;
-  height: 100vh;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 .editor-container .hide {
   z-index: -1;
@@ -275,7 +289,10 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 100vh;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   position: relative;
   & > .editor {
     flex: 1;

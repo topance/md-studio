@@ -1,4 +1,10 @@
 import darkTheme from '../assets/themes/dark.theme.css?inline'
+import typoraGithubTheme from '../assets/themes/typora-github.theme.css?inline'
+import typoraNightTheme from '../assets/themes/typora-night.theme.css?inline'
+import typoraVueTheme from '../assets/themes/typora-vue.theme.css?inline'
+import typoraNewsprintTheme from '../assets/themes/typora-newsprint.theme.css?inline'
+import typoraGothicTheme from '../assets/themes/typora-gothic.theme.css?inline'
+import typoraPixyllTheme from '../assets/themes/typora-pixyll.theme.css?inline'
 import graphiteTheme from '../assets/themes/graphite.theme.css?inline'
 import materialDarkTheme from '../assets/themes/material-dark.theme.css?inline'
 import oneDarkTheme from '../assets/themes/one-dark.theme.css?inline'
@@ -191,4 +197,28 @@ export const everforestLight = (): string => {
 
 export const rosePineDawn = (): string => {
   return rosePineDawnTheme + '\n' + rosePineDawnPrismTheme
+}
+
+export const typoraGithub = (): string => {
+  return typoraGithubTheme
+}
+
+export const typoraNight = (): string => {
+  return typoraNightTheme + '\n' + darkPrismTheme
+}
+
+export const typoraVue = (): string => {
+  return typoraVueTheme
+}
+
+export const typoraNewsprint = (): string => {
+  return typoraNewsprintTheme
+}
+
+export const typoraGothic = (): string => {
+  return typoraGothicTheme
+}
+
+export const typoraPixyll = (): string => {
+  return typoraPixyllTheme
 }

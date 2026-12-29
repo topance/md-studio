@@ -174,6 +174,18 @@ export default function(
           click(_menuItem, browserWindow) {
             actions.exportFile(browserWindow as BrowserWindow | undefined, 'pdf')
           }
+        },
+        {
+          label: t('menu.file.exportDocx'),
+          click(_menuItem, browserWindow) {
+            actions.exportFile(browserWindow as BrowserWindow | undefined, 'docx')
+          }
+        },
+        {
+          label: t('menu.file.exportPng'),
+          click(_menuItem, browserWindow) {
+            actions.exportFile(browserWindow as BrowserWindow | undefined, 'png')
+          }
         }
       ]
     },

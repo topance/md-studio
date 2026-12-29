@@ -1,8 +1,5 @@
 <template>
   <div class="pref-sidebar">
-    <h3 class="title">
-      {{ t('preferences.title') }}
-    </h3>
     <section class="search-wrapper">
       <el-autocomplete
         v-model="state"
@@ -17,12 +14,6 @@
         :aria-label="t('preferences.search.placeholder')"
         @select="handleSelect"
       >
-        <template #prefix>
-          <Search
-            width="16"
-            height="16"
-          />
-        </template>
         <template #default="{ item }">
           <div class="name">
             {{ item.category }}<span v-if="item.accelerator"> · {{ item.accelerator }}</span>
@@ -33,25 +24,24 @@
     </section>
     <section class="category">
       <button
-        v-for="c of getCategory()"
-        :key="c.name"
+        v-for="c of visibleCategories"
+        :key="c.label"
         type="button"
         class="item"
-        :class="{ active: c.label === currentCategory }"
-        :aria-current="c.label === currentCategory ? 'page' : undefined"
+        :class="{ active: isCategoryActive(c.label) }"
+        :aria-current="isCategoryActive(c.label) ? 'page' : undefined"
         @click="handleCategoryItemClick(c)"
       >
-        <component :is="c.icon" />
         <span>{{ c.name }}</span>
       </button>
     </section>
   </div>
 </template>
+
 <script setup lang="ts">
 import { getCategory, getTranslatedSearchContent, matchesSearch, type SearchEntry } from './config'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Search } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { useKeybindingsStore } from '@/store/keybindings'
 import { getKeybindingSearchContent } from './keybindingSearch'
@@ -61,10 +51,22 @@ import '../common/dropdownAppearance.css'
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
-const currentCategory = computed(() => String(route.name || 'general'))
+const currentCategory = computed(() => String(route.name || 'files'))
 const state = ref('')
 const keybindings = useKeybindingsStore()
 const entries = computed(() => [...getTranslatedSearchContent(), ...getKeybindingSearchContent(keybindings.commands)])
+
+// Match Typora's 7 clean text-only sidebar categories; Keybindings opens from General -> Customize Key Bindings
+const visibleCategories = computed(() =>
+  getCategory().filter((c) => c.label !== 'keybindings')
+)
+
+const isCategoryActive = (label: string): boolean => {
+  if (currentCategory.value === 'keybindings') {
+    return label === 'general'
+  }
+  return label === currentCategory.value
+}
 
 const querySearch = (query: string, callback: (results: SearchEntry[]) => void): void => {
   callback(entries.value.filter(entry => matchesSearch(entry, query)))
@@ -80,12 +82,14 @@ const onIpcCategoryChange = (_event: unknown, category: unknown): void => {
   const target = getCategory().find(item => item.label === category)
   if (target) void router.push({ path: target.path })
 }
+let removeTabListener: (() => void) | null = null
 onMounted(() => {
   void keybindings.ensureLoaded()
-  window.electron.ipcRenderer.on('settings::change-tab', onIpcCategoryChange)
+  removeTabListener = window.electron.ipcRenderer.on('settings::change-tab', onIpcCategoryChange)
 })
 onUnmounted(() => {
-  window.electron.ipcRenderer.removeAllListeners('settings::change-tab')
+  removeTabListener?.()
+  removeTabListener = null
 })
 </script>
 
@@ -94,108 +98,96 @@ onUnmounted(() => {
   -webkit-app-region: drag;
   display: flex;
   flex-direction: column;
-  background: var(--sideBarBgColor);
+  background: var(--tp-bg, #fafafa);
   width: var(--prefSideBarWidth);
   height: 100vh;
-  padding-top: 24px;
+  padding: 26px 14px 16px 14px;
   box-sizing: border-box;
-  & h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: normal;
-    text-align: center;
-    color: var(--sideBarColor);
-  }
+  flex-shrink: 0;
 }
+
 .search-wrapper {
   -webkit-app-region: no-drag;
-  padding: 0 16px;
-  margin: 18px 0;
+  margin: 0 0 22px;
 }
+
 .pref-sidebar .el-autocomplete {
   width: 100%;
 
   & .el-input__wrapper {
-    background: transparent;
+    background: var(--tp-input-bg, #ffffff);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--tp-border, #c8c8c8) inset;
+    padding: 0 8px;
+    min-height: 28px;
+  }
+
+  & .el-input__wrapper.is-focus {
+    box-shadow: 0 0 0 1px var(--tp-accent, #0075ff) inset;
   }
 
   & .el-input__inner {
     border: none;
     background: transparent;
+    font-size: 13px;
+    height: 26px;
+    line-height: 26px;
+    color: var(--tp-text, #333333);
   }
 }
+
 .pref-autocomplete {
   & li {
     line-height: normal;
-    padding: 7px;
-    opacity: 0.8;
+    padding: 7px 10px;
 
     & .name {
       text-overflow: ellipsis;
       overflow: hidden;
       font-weight: 600;
-      color: var(--editorColor80);
+      font-size: 12px;
+      color: var(--editorColor50);
     }
     & .addr {
-      font-size: 12px;
-      color: var(--editorColor);
-    }
-
-    & .highlighted .addr {
+      font-size: 13px;
       color: var(--editorColor);
     }
   }
 }
+
 .category {
   -webkit-app-region: no-drag;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
   & .item {
     border: 0;
     background: transparent;
     text-align: left;
     font-family: inherit;
     width: 100%;
-    height: 38px;
-    font-size: 16px;
-    color: var(--sideBarColor);
-    padding-left: 16px;
+    height: 34px;
+    font-size: 13.5px;
+    color: var(--tp-text, #333333);
+    padding: 0 14px;
+    border-radius: 2px;
     box-sizing: border-box;
     display: flex;
-    flex-direction: row;
     align-items: center;
     cursor: pointer;
-    position: relative;
     user-select: none;
-    & > svg {
-      width: 18px;
-      height: 18px;
-      color: var(--sideBarColor);
-      margin-right: 12px;
+    transition: background-color 0.08s ease;
+
+    &:hover:not(.active) {
+      background: rgba(0, 0, 0, 0.06);
     }
-    &.active > svg {
-      color: var(--sideBarTitleColor);
-    }
-    &:hover {
-      background: var(--sideBarItemHoverBgColor);
-    }
-    &::before {
-      content: '';
-      width: 4px;
-      height: 0;
-      background: var(--highlightThemeColor);
-      position: absolute;
-      left: 0;
-      border-top-right-radius: 3px;
-      border-bottom-right-radius: 3px;
-      transition: height 0.25s ease-in-out;
-      top: 50%;
-      transform: translateY(-50%);
-    }
+
     &.active {
-      color: var(--sideBarTitleColor);
-    }
-    &.active::before {
-      height: 100%;
+      background: var(--tp-nav-active-bg, #9b9b9b);
+      color: var(--tp-nav-active-fg, #ffffff);
+      font-weight: 400;
     }
   }
 }

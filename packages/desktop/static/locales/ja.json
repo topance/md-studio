@@ -30,7 +30,9 @@
       "closeWindow": "ウィンドウを閉じる",
       "quit": "終了",
       "preferences": "環境設定",
-      "addFolder": "フォルダーを追加…"
+      "addFolder": "フォルダーを追加…",
+      "exportDocx": "Word (.docx)...",
+      "exportPng": "Image (.png)..."
     },
     "edit": {
       "edit": "編集",
@@ -78,7 +80,19 @@
       "taskList": "タスクリスト",
       "looseListItem": "ルーズリスト項目",
       "horizontalRule": "水平線",
-      "frontMatter": "フロントマター"
+      "frontMatter": "フロントマター",
+      "diagrams": "Diagrams",
+      "diagramMermaid": "Mermaid Diagram",
+      "diagramFlowchart": "Flowchart",
+      "diagramSequence": "Sequence Diagram",
+      "tableOfContents": "Table of Contents ([TOC])",
+      "diagramMermaidSequence": "Mermaid Sequence",
+      "diagramMermaidGantt": "Mermaid Gantt",
+      "diagramMermaidMindmap": "Mermaid Mindmap",
+      "diagramMermaidClass": "Mermaid Class Diagram",
+      "diagramMermaidPie": "Mermaid Pie Chart",
+      "diagramMermaidEr": "Mermaid ER Diagram",
+      "diagramPlantuml": "PlantUML Diagram"
     },
     "window": {
       "title": "ウィンドウ",
@@ -180,7 +194,13 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night ライト",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses ライト"
+      "ulyssesLight": "Ulysses ライト",
+      "typoraGithub": "GitHub",
+      "typoraGothic": "Gothic",
+      "typoraNewsprint": "Newsprint",
+      "typoraNight": "Night",
+      "typoraPixyll": "Pixyll",
+      "typoraVue": "Vue"
     }
   },
   "contextMenu": {
@@ -418,7 +438,8 @@
       "files": "ファイルと保存",
       "markdown": "Markdown",
       "images": "画像とエクスポート",
-      "keybindings": "キーボードショートカット"
+      "keybindings": "キーボードショートカット",
+      "export": "Export"
     },
     "general": {
       "title": "全般",
@@ -716,7 +737,9 @@
         "light": "ライト",
         "dark": "ダーク"
       },
-      "noResults": "一致するテーマがありません。"
+      "noResults": "一致するテーマがありません。",
+      "openThemeFolder": "Open Theme Folder",
+      "moreThemes": "More Themes…"
     },
     "keybindings": {
       "title": "キーバインド",
@@ -769,6 +792,14 @@
       "checking": "検出中…",
       "recheck": "再検出",
       "failed": "検出に失敗しました。再検出してください。"
+    },
+    "export": {
+      "builtInTitle": "Built-in Export Formats",
+      "builtInNote": "Export directly from File → Export without installing extra dependencies:",
+      "pdfDesc": "Styled PDF with H1–H6 document outline bookmarks.",
+      "docxDesc": "Native Word document with headings, tables, code blocks, and diagrams.",
+      "htmlDesc": "Self-contained HTML page styled with the active theme.",
+      "pngDesc": "Full-length high-DPI PNG image rendered with the active theme."
     }
   },
   "about": {

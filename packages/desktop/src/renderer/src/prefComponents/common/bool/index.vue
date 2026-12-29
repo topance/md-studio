@@ -47,29 +47,36 @@ const status = computed({
 </script>
 
 <style>
-span.el-switch__core::after {
-  top: 3px;
-  left: 7px;
-  width: 10px;
-  height: 10px;
+.el-switch {
+  --el-switch-on-color: var(--themeColor, #4183c4);
+  --el-switch-off-color: var(--editorColor10, rgba(0, 0, 0, 0.16));
+  height: 20px;
 }
 
 .el-switch .el-switch__core {
-  border: 2px solid var(--iconColor);
-  background: transparent;
+  min-width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--editorColor10, rgba(0, 0, 0, 0.14));
+  background: var(--editorColor10, rgba(0, 0, 0, 0.16));
   box-sizing: border-box;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+span.el-switch__core .el-switch__action,
+span.el-switch__core::after {
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 
 span.el-switch__label {
   color: var(--editorColor50);
 }
 
-.el-switch:not(.is-checked) .el-switch__core::after {
-  background: var(--iconColor);
-}
-
 .el-switch.is-checked .el-switch__core {
-  border-color: var(--themeColor);
-  background-color: var(--themeColor);
+  border-color: var(--themeColor, #4183c4);
+  background-color: var(--themeColor, #4183c4);
 }
 </style>

@@ -35,7 +35,23 @@ export type SaveDocumentResult =
 
 import type { StateIpcInvokeChannels, StateIpcMainEvents } from './applicationState'
 
+export interface SerializedMenuItem {
+  path: number[]
+  id?: string
+  label: string
+  type: 'normal' | 'separator' | 'submenu' | 'checkbox' | 'radio'
+  checked?: boolean
+  enabled: boolean
+  visible: boolean
+  accelerator?: string
+  role?: string
+  submenu?: SerializedMenuItem[]
+}
+
 export interface IpcInvokeChannels extends StateIpcInvokeChannels {
+  'mt::menu::get-window-menu': { args: []; ret: SerializedMenuItem[] }
+  'mt::themes::open-folder': { args: []; ret: string }
+  'mt::preferences::open-config-folder': { args: []; ret: string }
   'mt::get-recently-used-documents': { args: []; ret: RecentDocument[] }
   'mt::project-remove-root': { args: [key: string]; ret: boolean }
   'mt::project-retry-root': { args: [key: string]; ret: boolean }
@@ -143,6 +159,7 @@ export interface IpcSendChannels {
   'mt::make-screenshot': []
   'mt::menu::popup': [template: MenuTemplate, position?: MenuPopupPosition]
   'mt::menu::popup-application': [position?: MenuPopupPosition]
+  'mt::menu::trigger-item': [path: number[]]
   'mt::open-file': [filePath: string, options?: SidebarOpenOptions]
   'mt::open-file-by-window-id': [windowId: number, filePath: string, options?: unknown]
   'mt::open-directory-by-window-id': [windowId: number, dirPath: string]
@@ -236,6 +253,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::keybindings-response': [bindings: Readonly<Record<string, string>>]
   'mt::menu::click': [menuId: string]
   'mt::menu::closed': []
+  'mt::menu::updated': []
   'mt::new-untitled-tab': [selected?: boolean, markdown?: string]
   'mt::project-roots-changed': [snapshot: ProjectRootsSnapshot]
   'mt::pandoc-not-exists': [opts: Record<string, unknown>]

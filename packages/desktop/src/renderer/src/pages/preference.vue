@@ -10,16 +10,20 @@
       :class="{ frameless: titleBarStyle === 'custom' || isMac }"
     >
       <div
-        v-if="!showCustomTitleBar"
+        v-if="!showCustomTitleBar && isMac"
         class="title-bar"
       />
-      <router-view class="pref-setting" />
+      <router-view
+        :key="route.path"
+        class="pref-setting"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, watch, onMounted, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import TitleBar from '@/prefComponents/common/titlebar.vue'
@@ -28,9 +32,33 @@ import { addThemeStyle } from '@/util/theme'
 import { useSettingLocation } from '@/prefComponents/settingLocation'
 import { DEFAULT_STYLE } from '@/config'
 import { isMac } from '@/util'
+import { useI18n } from 'vue-i18n'
+import '@/prefComponents/common/typoraForm.css'
 
 useSettingLocation()
+const route = useRoute()
+const { t } = useI18n()
 const preferencesStore = usePreferencesStore()
+
+watch(
+  () => t('preferences.title'),
+  (title) => {
+    if (title) document.title = title
+  },
+  { immediate: true }
+)
+
+watch(
+  () => route.path,
+  () => {
+    nextTick(() => {
+      const container = document.querySelector('.pref-setting')
+      if (container && !route.query.setting) {
+        container.scrollTop = 0
+      }
+    })
+  }
+)
 
 const { theme, titleBarStyle } = storeToRefs(preferencesStore)
 
@@ -54,7 +82,7 @@ onMounted(() => {
 
 <style>
 .pref-container {
-  --prefSideBarWidth: 220px;
+  --prefSideBarWidth: 196px;
 
   width: 100vw;
   height: 100vh;
@@ -64,7 +92,8 @@ onMounted(() => {
   top: 0;
   left: 0;
   display: flex;
-  background: var(--editorBgColor);
+  background: var(--tp-bg, #fafafa);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
 
   &.is-mac .pref-sidebar {
     padding-top: var(--titleBarHeight);
@@ -82,25 +111,28 @@ onMounted(() => {
   }
 
   & h4 {
-    margin: 0;
-    font-size: 18px;
+    margin: 0 0 22px;
+    font-size: 24px;
+    font-weight: 400;
   }
 
   & h5 {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   & h6 {
-    font-size: 15px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
   }
 
   & .notes {
     display: block;
-    margin: 8px 0 0;
-    font-style: italic;
+    margin: 4px 0 0;
+    font-style: normal;
     font-size: 12px;
-    color: var(--editorColor80);
-    /* A Windows path is one unbreakable token, so without this it widens `.pref-content`. */
+    color: var(--editorColor50);
+    line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
@@ -110,6 +142,7 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     max-width: calc(100vw - var(--prefSideBarWidth));
+    background: var(--tp-bg, #fafafa);
     & .title-bar {
       width: 100%;
       height: var(--titleBarHeight);
@@ -120,10 +153,10 @@ onMounted(() => {
     }
     & .pref-setting {
       container-type: inline-size;
-      padding: 50px 40px;
-      padding-top: var(--titleBarHeight);
+      padding: 26px 40px 44px 36px;
       flex: 1;
-      height: calc(100vh - var(--titleBarHeight));
+      height: 100vh;
+      box-sizing: border-box;
       overflow: auto;
     }
     & span,
@@ -138,9 +171,8 @@ onMounted(() => {
     }
   }
   & .pref-content.frameless .pref-setting {
-    /* Move the scrollbar below the titlebar */
     margin-top: var(--titleBarHeight);
-    padding-top: 0;
+    padding-top: 12px;
   }
 }
 </style>
@@ -148,10 +180,10 @@ onMounted(() => {
 <style>
 .is-search-target {
   animation: preference-location 1.8s ease-out;
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
 @keyframes preference-location {
-  from { outline: 2px solid var(--themeColor); }
+  from { outline: 2px solid #0075ff; }
   to { outline: 2px solid transparent; }
 }
 @media (prefers-reduced-motion: reduce) {

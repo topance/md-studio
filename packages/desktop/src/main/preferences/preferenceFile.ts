@@ -41,7 +41,7 @@ export const preferenceDefaults = (dark = false): UserPreferences & Record<strin
   for (const [key, rule] of Object.entries(rules))
     if ('default' in rule) defaults[key] = structuredClone(rule.default)
   Object.assign(defaults, structuredClone(bundled), RECOVERY_DEFAULTS, { language: '' })
-  if (dark) defaults.theme = 'dark'
+  if (dark && defaults.followSystemTheme) defaults.theme = String(defaults.darkModeTheme ?? 'typora-night')
   return defaults as UserPreferences & Record<string, unknown>
 }
 
@@ -81,6 +81,14 @@ export class PreferenceFile {
 
   get(): UserPreferences & Record<string, unknown> {
     return structuredClone(this._value)
+  }
+
+  getItem<T = unknown>(key: string): T {
+    const value = this._value[key]
+    if (value !== null && typeof value === 'object') {
+      return structuredClone(value) as T
+    }
+    return value as T
   }
 
   update(patch: unknown): PreferenceUpdateResult {

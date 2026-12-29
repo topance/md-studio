@@ -2,13 +2,12 @@ import type { RouteRecordRaw } from 'vue-router'
 import App from '@/pages/app.vue'
 import Preference from '@/pages/preference.vue'
 import CategoryPage from '@/prefComponents/categoryPage.vue'
-import Markdown from '@/prefComponents/markdown/index.vue'
 import Keybindings from '@/prefComponents/keybindings/index.vue'
 import { preferenceCategories } from '@/prefComponents/categories'
 
 const parseSettingsPage = (type: string | null | undefined): string => {
   const category = type?.split('/')[1]
-  return `/preference/${preferenceCategories.find(item => item.id === category)?.id ?? 'general'}`
+  return `/preference/${preferenceCategories.find(item => item.id === category)?.id ?? 'files'}`
 }
 
 const routes = (type: string | null | undefined): RouteRecordRaw[] => [
@@ -21,11 +20,11 @@ const routes = (type: string | null | undefined): RouteRecordRaw[] => [
     path: '/preference',
     component: Preference,
     children: [
-      { path: '', redirect: '/preference/general' },
+      { path: '', redirect: '/preference/files' },
       ...preferenceCategories.map(category => ({
         path: category.id,
         name: category.id,
-        component: category.id === 'markdown' ? Markdown : category.id === 'keybindings' ? Keybindings : CategoryPage,
+        component: category.id === 'keybindings' ? Keybindings : CategoryPage,
         props: { category: category.id }
       }))
     ]

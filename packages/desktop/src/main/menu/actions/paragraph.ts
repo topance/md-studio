@@ -97,6 +97,14 @@ export const mathFormula = (win: Win): void => {
   transformEditorElement(win, 'mathblock')
 }
 
+export const diagram = (win: Win, templateKey: string): void => {
+  transformEditorElement(win, `diagram-template:${templateKey}`)
+}
+
+export const tableOfContents = (win: Win): void => {
+  transformEditorElement(win, 'toc')
+}
+
 export const orderedList = (win: Win): void => {
   transformEditorElement(win, 'ol-order')
 }

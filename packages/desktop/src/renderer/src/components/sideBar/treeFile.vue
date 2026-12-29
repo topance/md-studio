@@ -123,11 +123,12 @@ onMounted(() => {
   display: flex;
   position: relative;
   align-items: center;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
-  height: 30px;
+  height: 27px;
+  font-size: 13px;
   box-sizing: border-box;
-  padding-right: 15px;
+  padding-right: 12px;
   &:hover {
     background: var(--sideBarItemHoverBgColor);
   }

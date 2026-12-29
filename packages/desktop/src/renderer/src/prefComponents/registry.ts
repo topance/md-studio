@@ -44,12 +44,12 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "notes": "preferences.general.window.smoothScrollingNote"
   },
   "openFilesInNewWindow": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.window.openFilesInNewWindow",
     "notes": "preferences.general.window.openFilesInNewWindowNote"
   },
   "openFolderInNewWindow": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.window.openFoldersInNewWindow",
     "notes": "preferences.general.window.openFoldersInNewWindowNote"
   },
@@ -58,35 +58,36 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.general.window.zoom"
   },
   "tocPosition": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.tocPosition"
   },
   "wordWrapInToc": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.wrapTextInToc"
   },
   "openedFilesInSidebar": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.showOpenedFiles"
   },
   "autoRevealInSidebar": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.autoReveal"
   },
   "openFilesInPreviewMode": {
-    "category": "general",
-    "label": "preferences.general.sidebar.openFilesInPreviewMode"
+    "category": "files",
+    "label": "preferences.general.sidebar.openFilesInPreviewMode",
+    "fallback": "openedFilesInSidebar"
   },
   "fileSortBy": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.fileSortBy.title"
   },
   "fileSortOrder": {
-    "category": "general",
+    "category": "files",
     "label": "preferences.general.sidebar.fileSortOrder.title"
   },
   "showPandocConvert": {
-    "category": "images",
+    "category": "export",
     "label": "preferences.general.pandoc.description"
   },
   "language": {
@@ -120,15 +121,15 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.codeBlock.fontSize"
   },
   "codeBlockLineNumbers": {
-    "category": "editor",
+    "category": "markdown",
     "label": "preferences.editor.codeBlock.showLineNumbers"
   },
   "trimUnnecessaryCodeBlockEmptyLines": {
-    "category": "editor",
+    "category": "markdown",
     "label": "preferences.editor.codeBlock.removeEmptyLines"
   },
   "wrapCodeBlocks": {
-    "category": "editor",
+    "category": "markdown",
     "label": "preferences.editor.misc.wrapCodeBlocks"
   },
   "autoPairBracket": {
@@ -143,7 +144,8 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "autoPairQuote": {
     "category": "editor",
-    "label": "preferences.editor.writingBehavior.autoCloseQuotes"
+    "label": "preferences.editor.writingBehavior.autoCloseQuotes",
+    "fallback": "autoPairBracket"
   },
   "tabSize": {
     "category": "editor",
@@ -152,7 +154,7 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "endOfLine": {
     "aliases": ["行分隔符", "行區隔符", "Line separator"],
-    "category": "files",
+    "category": "editor",
     "label": "preferences.editor.fileRepresentation.lineSeparator",
     "notes": "preferences.explanations.lineEndings"
   },
@@ -165,7 +167,7 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.fileRepresentation.autoDetectEncoding"
   },
   "autoNormalizeLineEndings": {
-    "category": "files",
+    "category": "editor",
     "label": "preferences.editor.misc.autoNormalizeLineEndings"
   },
   "trimTrailingNewline": {
@@ -207,7 +209,7 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.markdown.lists.orderListDelimiter"
   },
   "listIndentation": {
-    "category": "markdown",
+    "category": "editor",
     "label": "preferences.markdown.lists.listIndentation.title"
   },
   "frontmatterType": {
@@ -241,7 +243,8 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "texMathDoubleBackslash": {
     "category": "markdown",
-    "label": "preferences.markdown.extensions.texMathDoubleBackslash"
+    "label": "preferences.markdown.extensions.texMathDoubleBackslash",
+    "fallback": "texMathSingleBackslash"
   },
   "fancyLists": {
     "category": "markdown",
@@ -273,19 +276,23 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "mermaidLightTheme": {
     "category": "markdown",
-    "label": "preferences.markdown.diagrams.mermaidLightTheme.title"
+    "label": "preferences.markdown.diagrams.mermaidLightTheme.title",
+    "fallback": "diagrams"
   },
   "mermaidDarkTheme": {
     "category": "markdown",
-    "label": "preferences.markdown.diagrams.mermaidDarkTheme.title"
+    "label": "preferences.markdown.diagrams.mermaidDarkTheme.title",
+    "fallback": "diagrams"
   },
   "sequenceTheme": {
     "category": "markdown",
-    "label": "preferences.markdown.diagrams.sequenceTheme.title"
+    "label": "preferences.markdown.diagrams.sequenceTheme.title",
+    "fallback": "diagrams"
   },
   "plantumlServer": {
     "category": "markdown",
-    "label": "preferences.markdown.diagrams.plantumlServer.title"
+    "label": "preferences.markdown.diagrams.plantumlServer.title",
+    "fallback": "diagrams"
   },
   "preferHeadingStyle": {
     "category": "markdown",
@@ -360,7 +367,8 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   "spellcheckerLanguage": {
     "category": "editor",
     "label": "preferences.spellchecker.defaultLanguage",
-    "platform": "other"
+    "platform": "other",
+    "fallback": "spellcheckerEnabled"
   },
   "spellcheckerAutoDetectLanguage": {
     "category": "editor",
@@ -379,7 +387,8 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "customCss": {
     "category": "appearance",
-    "label": "preferences.theme.customCss"
+    "label": "preferences.theme.customCss",
+    "fallback": "customCssToggle"
   },
   "imageUploader": {
     "section": "imageUploader",

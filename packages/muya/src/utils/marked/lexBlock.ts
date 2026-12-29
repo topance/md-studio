@@ -24,7 +24,7 @@ export function lexBlock(
     // Per-call Marked instances prevent enabled extensions leaking into later calls.
     const m = new Marked(referenceDefinitionTabs());
 
-    if (texMathDollars) {
+    if (texMathDollars && src.includes('$')) {
         m.use(
             mathExtension({
                 throwOnError: false,
@@ -33,7 +33,7 @@ export function lexBlock(
         );
     }
 
-    if (texMathGfm) {
+    if (texMathGfm && src.includes('$`')) {
         m.use(
             gfmMathExtension({
                 throwOnError: false,
@@ -42,7 +42,7 @@ export function lexBlock(
         );
     }
 
-    if (texMathSingleBackslash) {
+    if (texMathSingleBackslash && (src.includes('\\(') || src.includes('\\['))) {
         m.use(
             singleBackslashMathExtension({
                 throwOnError: false,
@@ -51,7 +51,7 @@ export function lexBlock(
         );
     }
 
-    if (texMathDoubleBackslash) {
+    if (texMathDoubleBackslash && (src.includes('\\\\(') || src.includes('\\\\['))) {
         m.use(
             doubleBackslashMathExtension({
                 throwOnError: false,
@@ -60,11 +60,13 @@ export function lexBlock(
         );
     }
 
-    if (footnote) {
+    if (footnote && src.includes('[^')) {
         m.use(footnoteExtension());
     }
 
-    m.use(multilineBlockquoteExtension(multilineBlockquote === true));
+    if (src.includes('>>>')) {
+        m.use(multilineBlockquoteExtension(multilineBlockquote === true));
+    }
 
     if (fancyLists)
         m.use(fancyListsExtension());
@@ -85,7 +87,8 @@ export function lexBlock(
     const parsed = lexer.blockTokens(src);
     if (src.includes('\t'))
         restoreCodeTabs(parsed, src);
-    tokens.push(...parsed);
+    for (let i = 0; i < parsed.length; i++)
+        tokens.push(parsed[i]);
     tokens = compatibleTaskList(tokens as Token[]);
     if (options.githubAlerts)
         normalizeGithubAlertTokens(tokens as Token[], lexer);

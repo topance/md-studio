@@ -30,7 +30,9 @@
       "closeWindow": "창 닫기",
       "quit": "종료",
       "preferences": "환경설정",
-      "addFolder": "폴더 추가…"
+      "addFolder": "폴더 추가…",
+      "exportDocx": "Word (.docx)...",
+      "exportPng": "Image (.png)..."
     },
     "edit": {
       "edit": "편집",
@@ -78,7 +80,19 @@
       "taskList": "작업 목록",
       "looseListItem": "느슨한 목록 항목",
       "horizontalRule": "수평선",
-      "frontMatter": "프론트 매터"
+      "frontMatter": "프론트 매터",
+      "diagrams": "Diagrams",
+      "diagramMermaid": "Mermaid Diagram",
+      "diagramFlowchart": "Flowchart",
+      "diagramSequence": "Sequence Diagram",
+      "tableOfContents": "Table of Contents ([TOC])",
+      "diagramMermaidSequence": "Mermaid Sequence",
+      "diagramMermaidGantt": "Mermaid Gantt",
+      "diagramMermaidMindmap": "Mermaid Mindmap",
+      "diagramMermaidClass": "Mermaid Class Diagram",
+      "diagramMermaidPie": "Mermaid Pie Chart",
+      "diagramMermaidEr": "Mermaid ER Diagram",
+      "diagramPlantuml": "PlantUML Diagram"
     },
     "window": {
       "title": "창",
@@ -180,7 +194,13 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night 라이트",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "율리시스 라이트"
+      "ulyssesLight": "율리시스 라이트",
+      "typoraGithub": "GitHub",
+      "typoraGothic": "Gothic",
+      "typoraNewsprint": "Newsprint",
+      "typoraNight": "Night",
+      "typoraPixyll": "Pixyll",
+      "typoraVue": "Vue"
     }
   },
   "contextMenu": {
@@ -418,7 +438,8 @@
       "files": "파일 및 저장",
       "markdown": "Markdown",
       "images": "이미지 및 내보내기",
-      "keybindings": "키보드 단축키"
+      "keybindings": "키보드 단축키",
+      "export": "Export"
     },
     "general": {
       "title": "일반",
@@ -716,7 +737,9 @@
         "light": "밝게",
         "dark": "어둡게"
       },
-      "noResults": "일치하는 테마가 없습니다."
+      "noResults": "일치하는 테마가 없습니다.",
+      "openThemeFolder": "Open Theme Folder",
+      "moreThemes": "More Themes…"
     },
     "keybindings": {
       "title": "키 바인딩",
@@ -769,6 +792,14 @@
       "checking": "확인 중…",
       "recheck": "다시 확인",
       "failed": "감지에 실패했습니다. 다시 확인하세요."
+    },
+    "export": {
+      "builtInTitle": "Built-in Export Formats",
+      "builtInNote": "Export directly from File → Export without installing extra dependencies:",
+      "pdfDesc": "Styled PDF with H1–H6 document outline bookmarks.",
+      "docxDesc": "Native Word document with headings, tables, code blocks, and diagrams.",
+      "htmlDesc": "Self-contained HTML page styled with the active theme.",
+      "pngDesc": "Full-length high-DPI PNG image rendered with the active theme."
     }
   },
   "about": {

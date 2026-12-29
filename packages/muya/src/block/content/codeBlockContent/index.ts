@@ -182,6 +182,7 @@ class CodeBlockContent extends Content {
 
         if (
             fullLengthLang
+            && text.length <= 50_000
             && /\S/.test(code)
             && loadedLanguages.has(fullLengthLang)
         ) {

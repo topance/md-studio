@@ -30,7 +30,9 @@
       "closeWindow": "Chiudi finestra",
       "quit": "Esci",
       "preferences": "Preferenze",
-      "addFolder": "Aggiungi cartella…"
+      "addFolder": "Aggiungi cartella…",
+      "exportDocx": "Word (.docx)...",
+      "exportPng": "Image (.png)..."
     },
     "edit": {
       "edit": "Modifica",
@@ -78,7 +80,19 @@
       "taskList": "Elenco attività",
       "looseListItem": "Elemento sciolto in un elenco",
       "horizontalRule": "Linea orizzontale",
-      "frontMatter": "Front Matter"
+      "frontMatter": "Front Matter",
+      "diagrams": "Diagrams",
+      "diagramMermaid": "Mermaid Diagram",
+      "diagramFlowchart": "Flowchart",
+      "diagramSequence": "Sequence Diagram",
+      "tableOfContents": "Table of Contents ([TOC])",
+      "diagramMermaidSequence": "Mermaid Sequence",
+      "diagramMermaidGantt": "Mermaid Gantt",
+      "diagramMermaidMindmap": "Mermaid Mindmap",
+      "diagramMermaidClass": "Mermaid Class Diagram",
+      "diagramMermaidPie": "Mermaid Pie Chart",
+      "diagramMermaidEr": "Mermaid ER Diagram",
+      "diagramPlantuml": "PlantUML Diagram"
     },
     "window": {
       "title": "Finestra",
@@ -180,7 +194,13 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night chiaro",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses chiaro"
+      "ulyssesLight": "Ulysses chiaro",
+      "typoraGithub": "GitHub",
+      "typoraGothic": "Gothic",
+      "typoraNewsprint": "Newsprint",
+      "typoraNight": "Night",
+      "typoraPixyll": "Pixyll",
+      "typoraVue": "Vue"
     }
   },
   "contextMenu": {
@@ -418,7 +438,8 @@
       "files": "File e salvataggio",
       "markdown": "Markdown",
       "images": "Immagini ed esportazione",
-      "keybindings": "Scorciatoie da tastiera"
+      "keybindings": "Scorciatoie da tastiera",
+      "export": "Export"
     },
     "general": {
       "title": "Generali",
@@ -716,7 +737,9 @@
         "light": "Chiaro",
         "dark": "Scuro"
       },
-      "noResults": "Nessun tema corrispondente."
+      "noResults": "Nessun tema corrispondente.",
+      "openThemeFolder": "Open Theme Folder",
+      "moreThemes": "More Themes…"
     },
     "keybindings": {
       "title": "Combinazione di tasti",
@@ -769,6 +792,14 @@
       "checking": "Verifica in corso…",
       "recheck": "Verifica nuovamente",
       "failed": "Rilevamento non riuscito. Riprova."
+    },
+    "export": {
+      "builtInTitle": "Built-in Export Formats",
+      "builtInNote": "Export directly from File → Export without installing extra dependencies:",
+      "pdfDesc": "Styled PDF with H1–H6 document outline bookmarks.",
+      "docxDesc": "Native Word document with headings, tables, code blocks, and diagrams.",
+      "htmlDesc": "Self-contained HTML page styled with the active theme.",
+      "pngDesc": "Full-length high-DPI PNG image rendered with the active theme."
     }
   },
   "about": {

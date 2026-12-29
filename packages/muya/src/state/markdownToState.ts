@@ -90,22 +90,30 @@ export class MarkdownToState {
         const states: TState[] = [];
         let token: TBlockToken | undefined;
         const parentList: TState[][] = [states];
+        // Process tokens using a reversed stack so pop/push are O(1) instead of O(N) shift/unshift.
+        const stack: TBlockToken[] = tokens.reverse();
 
         // eslint-disable-next-line no-cond-assign
-        while ((token = tokens.shift())) {
+        while ((token = stack.pop())) {
             if (CONTAINER_TOKEN_TYPES.has(token.type))
-                this._handleContainerToken(token, parentList, tokens);
+                this._handleContainerToken(token, parentList, stack);
             else
-                this._handleLeafToken(token, parentList, tokens, trimUnnecessaryCodeBlockEmptyLines);
+                this._handleLeafToken(token, parentList, stack, trimUnnecessaryCodeBlockEmptyLines);
         }
 
         return states.length ? states : [{ name: 'paragraph', text: '' }];
     }
 
+    private _pushChildTokens(stack: TBlockToken[], children: TBlockToken[], endToken: TBlockToken) {
+        stack.push(endToken);
+        for (let i = children.length - 1; i >= 0; i--)
+            stack.push(children[i]);
+    }
+
     private _handleContainerToken(
         token: TBlockToken,
         parentList: TState[][],
-        tokens: TBlockToken[],
+        stack: TBlockToken[],
     ) {
         let state: TState;
         switch (token.type) {
@@ -135,8 +143,7 @@ export class MarkdownToState {
                 state = { name: 'github-alert', meta: token.meta, children: [] };
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'githubAlert' });
-                tokens.unshift(...token.tokens as TBlockToken[]);
+                this._pushChildTokens(stack, token.tokens as TBlockToken[], { type: 'block-end', tokenType: 'githubAlert' });
                 break;
             }
 
@@ -147,8 +154,7 @@ export class MarkdownToState {
                 };
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'blockquote' });
-                tokens.unshift(...(token.tokens as TBlockToken[]));
+                this._pushChildTokens(stack, token.tokens as TBlockToken[], { type: 'block-end', tokenType: 'blockquote' });
                 break;
             }
 
@@ -160,8 +166,7 @@ export class MarkdownToState {
                 };
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'multilineBlockquote' });
-                tokens.unshift(...(token.tokens as TBlockToken[]));
+                this._pushChildTokens(stack, token.tokens as TBlockToken[], { type: 'block-end', tokenType: 'multilineBlockquote' });
                 break;
             }
 
@@ -169,8 +174,7 @@ export class MarkdownToState {
                 state = this._buildListState(token);
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'list' });
-                tokens.unshift(...(token.items as TBlockToken[]));
+                this._pushChildTokens(stack, token.items as TBlockToken[], { type: 'block-end', tokenType: 'list' });
                 break;
             }
 
@@ -198,8 +202,7 @@ export class MarkdownToState {
                 state = itemState;
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'list-item' });
-                tokens.unshift(...(token.tokens as TBlockToken[]));
+                this._pushChildTokens(stack, token.tokens as TBlockToken[], { type: 'block-end', tokenType: 'list-item' });
                 break;
             }
 
@@ -213,8 +216,7 @@ export class MarkdownToState {
                 };
                 parentList[0].push(state);
                 parentList.unshift(state.children);
-                tokens.unshift({ type: 'block-end', tokenType: 'footnote' });
-                tokens.unshift(...(token.tokens as TBlockToken[]));
+                this._pushChildTokens(stack, token.tokens as TBlockToken[], { type: 'block-end', tokenType: 'footnote' });
                 break;
             }
         }
@@ -282,7 +284,7 @@ export class MarkdownToState {
     private _handleLeafToken(
         token: TBlockToken,
         parentList: TState[][],
-        tokens: TBlockToken[],
+        stack: TBlockToken[],
         trimUnnecessaryCodeBlockEmptyLines: boolean,
     ) {
         let state: TState;
@@ -364,8 +366,8 @@ export class MarkdownToState {
 
             case 'text': {
                 value = token.text;
-                while (tokens[0]?.type === 'text') {
-                    const next = tokens.shift() as Extract<TBlockToken, { type: 'text' }>;
+                while (stack.length > 0 && stack[stack.length - 1]?.type === 'text') {
+                    const next = stack.pop() as Extract<TBlockToken, { type: 'text' }>;
                     value += `\n${next.text}`;
                 }
                 state = {

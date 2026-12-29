@@ -20,7 +20,8 @@ export const railscastsThemes: readonly string[] = Object.freeze([
   'oxocarbon-dark',
   'kanagawa',
   'nightfox',
-  'cyberdream'
+  'cyberdream',
+  'typora-night'
 ])
 
 export const oneDarkThemes: readonly string[] = Object.freeze(['one-dark'])
@@ -70,6 +71,12 @@ const themeBackgroundColors: ReadonlyMap<string, string> = new Map([
   ['tokyo-night', '#1a1b26'],
   ['tokyo-night-light', '#d5d6db'],
   ['tokyo-night-storm', '#24283b'],
+  ['typora-github', '#ffffff'],
+  ['typora-gothic', '#fcfcfc'],
+  ['typora-newsprint', '#f3f2ee'],
+  ['typora-night', '#363b40'],
+  ['typora-pixyll', '#ffffff'],
+  ['typora-vue', '#ffffff'],
   ['ulysses', '#f3f3f3']
 ])
 

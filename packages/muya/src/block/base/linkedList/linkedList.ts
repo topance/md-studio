@@ -63,7 +63,28 @@ export class LinkedList<T extends ILinkedNode> {
     }
 
     offset(node: T) {
-        return [...this.iterator()].indexOf(node);
+        let cur = this.head;
+        let idx = 0;
+        while (cur) {
+            if (cur === node)
+                return idx;
+            cur = cur.next as Nullable<T>;
+            idx++;
+        }
+        return -1;
+    }
+
+    clear() {
+        let cur = this.head;
+        while (cur) {
+            const next = cur.next as Nullable<T>;
+            cur.prev = null;
+            cur.next = null;
+            cur = next;
+        }
+        this.head = null;
+        this.tail = null;
+        this.length = 0;
     }
 
     remove(node: T) {
@@ -88,11 +109,24 @@ export class LinkedList<T extends ILinkedNode> {
         if (index < 0 || index >= this.length)
             return null;
 
-        return [...this.iterator()][index];
+        let cur = this.head;
+        let i = 0;
+        while (cur && i < index) {
+            cur = cur.next as Nullable<T>;
+            i++;
+        }
+        return cur;
     }
 
     forEach(callback: (cur: T, i: number) => void) {
-        return [...this.iterator()].forEach(callback);
+        // Snapshot next before invoking callback so removals during iteration stay safe.
+        let cur = this.head;
+        let i = 0;
+        while (cur) {
+            const next = cur.next as Nullable<T>;
+            callback(cur, i++);
+            cur = next;
+        }
     }
 
     forEachAt(

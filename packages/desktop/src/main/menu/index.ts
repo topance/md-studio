@@ -13,6 +13,7 @@ import { setLanguage } from '../i18n.js'
 import type Preference from '../preferences'
 import type Keybindings from '../keyboard/shortcutHandler'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
+import type { SerializedMenuItem } from '@shared/types/ipc'
 import { RecentDocumentsStore, type RecentDocument } from './recentDocuments'
 import type { ResourceMove } from 'common/filesystem/resourceMove'
 
@@ -221,11 +222,7 @@ class AppMenu {
       const { menu: newMenu } = this._buildEditorMenu(recentUsedDocuments)
       if (!newMenu) return
 
-      updateMenuItem(oldMenu, newMenu, 'sourceCodeModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'typewriterModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'focusModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'sideBarMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'tabBarMenuItem')
+      preserveEditorMenuState(oldMenu, newMenu)
 
       value.menu = newMenu
     })
@@ -245,11 +242,7 @@ class AppMenu {
         const { menu: rebuilt } = this._buildEditorMenu(recentUsedDocuments)
         if (!rebuilt) return
 
-        updateMenuItem(oldMenu, rebuilt, 'sourceCodeModeMenuItem')
-        updateMenuItem(oldMenu, rebuilt, 'typewriterModeMenuItem')
-        updateMenuItem(oldMenu, rebuilt, 'focusModeMenuItem')
-        updateMenuItem(oldMenu, rebuilt, 'sideBarMenuItem')
-        updateMenuItem(oldMenu, rebuilt, 'tabBarMenuItem')
+        preserveEditorMenuState(oldMenu, rebuilt)
         newMenu = rebuilt
       } else if (type === MenuType.SETTINGS) {
         newMenu = this._buildSettingMenu().menu
@@ -371,8 +364,23 @@ class AppMenu {
     if (isOsx) return
 
     const applicationMenu = Menu.getApplicationMenu()
+    const isNativeTitleBar = this._preferences.getItem<string>('titleBarStyle') === 'native'
     this.windowMenus.forEach(({ menu }, windowId) => {
-      if (menu === applicationMenu) return
+      if (menu === applicationMenu) {
+        // `Menu.setApplicationMenu` resets Win32 menu-bar visibility on every window;
+        // re-hide the native bar on the active window too and notify its custom HTML menu bar.
+        const win = BrowserWindow.fromId(windowId)
+        if (win && !win.isDestroyed()) {
+          if (menu && isNativeTitleBar) {
+            win.setAutoHideMenuBar?.(false)
+            win.setMenuBarVisibility?.(false)
+          }
+          if (menu && !win.webContents?.isDestroyed?.()) {
+            win.webContents?.send('mt::menu::updated')
+          }
+        }
+        return
+      }
       this._applyWindowMenu(windowId, menu)
     })
   }
@@ -385,9 +393,154 @@ class AppMenu {
 
     if (menu) {
       window.setMenu(menu)
+      // Hide Win32 native menu bar in native titleBarStyle mode so the custom
+      // Typora-styled HTML menu bar renders cleanly without Win11 check-gutter bloat.
+      const titleBarStyle = this._preferences.getItem<string>('titleBarStyle')
+      if (titleBarStyle === 'native') {
+        window.setAutoHideMenuBar?.(false)
+        window.setMenuBarVisibility?.(false)
+      }
+      if (!window.webContents?.isDestroyed?.()) {
+        window.webContents?.send('mt::menu::updated')
+      }
     } else {
       window.removeMenu()
+      window.setMenuBarVisibility?.(false)
     }
+  }
+
+  private _notifyMenuUpdated(windowId?: number): void {
+    if (isOsx) return
+    if (typeof windowId === 'number') {
+      const win = BrowserWindow.fromId(windowId)
+      if (win && !win.isDestroyed() && !win.webContents?.isDestroyed?.()) {
+        win.webContents?.send('mt::menu::updated')
+      }
+      return
+    }
+    for (const id of this.windowMenus.keys()) {
+      const win = BrowserWindow.fromId(id)
+      if (win && !win.isDestroyed() && !win.webContents?.isDestroyed?.()) {
+        win.webContents?.send('mt::menu::updated')
+      }
+    }
+  }
+
+  private _serializeMenuItems(items: Electron.MenuItem[], prefix: number[] = []): SerializedMenuItem[] {
+    const result: SerializedMenuItem[] = []
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (item.visible === false) continue
+      const itemPath = [...prefix, i]
+      if (item.type === 'separator') {
+        if (result.length === 0 || result[result.length - 1].type === 'separator') continue
+        result.push({
+          path: itemPath,
+          label: '',
+          type: 'separator',
+          enabled: false,
+          visible: true
+        })
+        continue
+      }
+      const submenu = item.submenu ? this._serializeMenuItems(item.submenu.items, itemPath) : undefined
+      result.push({
+        path: itemPath,
+        id: item.id || undefined,
+        label: item.label.replace(/\s*\(&[A-Za-z0-9]\)/g, '').replace(/&([^&])/g, '$1'),
+        type: item.type as SerializedMenuItem['type'],
+        checked: item.type === 'checkbox' || item.type === 'radio' ? !!item.checked : undefined,
+        enabled: item.enabled !== false,
+        visible: true,
+        accelerator: item.accelerator || undefined,
+        role: item.role || undefined,
+        submenu
+      })
+    }
+    while (result.length > 0 && result[result.length - 1].type === 'separator') {
+      result.pop()
+    }
+    return result
+  }
+
+  private _triggerMenuItemByPath(win: BrowserWindow, indexPath: number[]): void {
+    const entry = this.windowMenus.get(win.id)
+    if (!entry?.menu || !Array.isArray(indexPath) || indexPath.length === 0) return
+
+    let currentMenu: Menu | null = entry.menu
+    let target: Electron.MenuItem | undefined
+    for (let depth = 0; depth < indexPath.length; depth++) {
+      const idx = indexPath[depth]
+      const item: Electron.MenuItem | undefined = currentMenu?.items[idx]
+      if (!item) return
+      if (depth === indexPath.length - 1) {
+        target = item
+      } else {
+        currentMenu = item.submenu ?? null
+      }
+    }
+    if (!target || target.enabled === false || target.type === 'separator') return
+
+    if (target.type === 'checkbox') {
+      target.checked = !target.checked
+    } else if (target.type === 'radio') {
+      target.checked = true
+    }
+
+    const role = (target.role || '').toLowerCase()
+    if (role) {
+      switch (role) {
+        case 'cut':
+          win.webContents.cut()
+          break
+        case 'copy':
+          win.webContents.copy()
+          break
+        case 'paste':
+          win.webContents.paste()
+          break
+        case 'selectall':
+          win.webContents.selectAll()
+          break
+        case 'undo':
+          win.webContents.undo()
+          break
+        case 'redo':
+          win.webContents.redo()
+          break
+        case 'minimize':
+          win.minimize()
+          break
+        case 'close':
+          win.close()
+          break
+        case 'togglefullscreen':
+          win.setFullScreen(!win.isFullScreen())
+          break
+        case 'reload':
+          win.webContents.reload()
+          break
+        case 'forcereload':
+          win.webContents.reloadIgnoringCache()
+          break
+        case 'toggledevtools':
+          win.webContents.toggleDevTools()
+          break
+        case 'quit':
+          app.quit()
+          break
+        default:
+          break
+      }
+    } else if (typeof target.click === 'function') {
+      ;(target.click as (menuItem: Electron.MenuItem, browserWindow: BrowserWindow | undefined, event: unknown) => void)(
+        target,
+        win,
+        {}
+      )
+    }
+
+    this._notifyMenuUpdated(win.id)
   }
 
   async _initializeLanguage(): Promise<void> {
@@ -403,12 +556,25 @@ class AppMenu {
   }
 
   _listenForIpcMain(): void {
+    ipcMain.handle('mt::menu::get-window-menu', (event): SerializedMenuItem[] => {
+      const win = BrowserWindow.fromWebContents(event.sender)
+      if (!win) return []
+      const entry = this.windowMenus.get(win.id)
+      if (!entry?.menu) return []
+      return this._serializeMenuItems(entry.menu.items)
+    })
+    ipcMain.on('mt::menu::trigger-item', (event, indexPath: number[]) => {
+      const win = BrowserWindow.fromWebContents(event.sender)
+      if (!win || win.isDestroyed()) return
+      this._triggerMenuItemByPath(win, indexPath)
+    })
     ipcMain.on('mt::update-document-mode', (event, readOnly: boolean, hasDocument = true) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       if (!win) return
       this._documentModes.set(win.id, readOnly)
       this._documentPresence.set(win.id, hasDocument)
       this._applyDocumentMode(win.id)
+      this._notifyMenuUpdated(win.id)
     })
     ipcMain.on('mt::add-recently-used-document', (_e, pathname: string) => {
       this.addRecentlyUsedDocument(pathname)
@@ -478,21 +644,26 @@ class AppMenu {
     })
 
     onInternalChannel('broadcast-preferences-changed', async(prefs: UserPreferencesPatch) => {
-      if (prefs.theme !== undefined || prefs.followSystemTheme !== undefined) {
-        this.updateAppMenu()
-      }
-      if (prefs.autoSave !== undefined) {
-        this.updateAutoSaveMenu(prefs.autoSave)
-      }
-      if (prefs.texMathDollars !== undefined || prefs.githubAlerts !== undefined) {
-        this.updateAppMenu()
-      }
-      if (prefs.showPandocConvert !== undefined) {
-        this.updateAppMenu()
-      }
+      let needsRebuild = false
       if (prefs.language) {
         setLanguage(prefs.language)
+        needsRebuild = true
+      }
+      if (
+        prefs.theme !== undefined ||
+        prefs.followSystemTheme !== undefined ||
+        prefs.texMathDollars !== undefined ||
+        prefs.githubAlerts !== undefined ||
+        prefs.showPandocConvert !== undefined
+      ) {
+        needsRebuild = true
+      }
+
+      if (needsRebuild) {
         this.updateAppMenu()
+      } else if (prefs.autoSave !== undefined) {
+        this.updateAutoSaveMenu(prefs.autoSave)
+        this._notifyMenuUpdated()
       }
     })
   }
@@ -503,6 +674,26 @@ const updateMenuItem = (oldMenus: Menu, newMenus: Menu, id: string): void => {
   const newItem = newMenus.getMenuItemById(id)
   if (oldItem && newItem) {
     newItem.checked = oldItem.checked
+  }
+}
+
+const preserveEditorMenuState = (oldMenu: Menu, newMenu: Menu): void => {
+  updateMenuItem(oldMenu, newMenu, 'sourceCodeModeMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'typewriterModeMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'focusModeMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'sideBarMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'tabBarMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'tocMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'alwaysOnTopMenuItem')
+  updateMenuItem(oldMenu, newMenu, 'crlfLineEndingMenuEntry')
+  updateMenuItem(oldMenu, newMenu, 'lfLineEndingMenuEntry')
+
+  const sourceItem = newMenu.getMenuItemById('sourceCodeModeMenuItem')
+  if (sourceItem?.checked) {
+    const typewriter = newMenu.getMenuItemById('typewriterModeMenuItem')
+    const focus = newMenu.getMenuItemById('focusModeMenuItem')
+    if (typewriter) typewriter.enabled = false
+    if (focus) focus.enabled = false
   }
 }
 

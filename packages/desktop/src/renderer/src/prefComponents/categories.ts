@@ -1,26 +1,27 @@
 import {
-  Setting, Brush, Edit, FolderOpened, Document, Picture, Operation
+  Setting, Brush, Edit, FolderOpened, Document, Picture, Operation, Upload
 } from '@element-plus/icons-vue'
 
 export const preferenceCategories = [
-  { id: 'general', icon: Setting },
-  { id: 'appearance', icon: Brush },
-  { id: 'editor', icon: Edit },
   { id: 'files', icon: FolderOpened },
-  { id: 'markdown', icon: Document },
+  { id: 'editor', icon: Edit },
   { id: 'images', icon: Picture },
+  { id: 'markdown', icon: Document },
+  { id: 'export', icon: Upload },
+  { id: 'appearance', icon: Brush },
+  { id: 'general', icon: Setting },
   { id: 'keybindings', icon: Operation }
 ] as const
 export type PreferenceCategoryId = (typeof preferenceCategories)[number]['id']
 
 export const generalGroups: Partial<Record<PreferenceCategoryId, readonly string[]>> = {
-  general: ['language', 'opening', 'windowOpening', 'navigation'],
-  appearance: ['windowAppearance'],
   files: ['save', 'recovery'],
-  images: ['pandoc']
+  export: ['pandoc'],
+  appearance: ['windowAppearance'],
+  general: ['language', 'opening', 'windowOpening', 'navigation']
 }
 export const editorGroups: Partial<Record<PreferenceCategoryId, readonly string[]>> = {
-  appearance: ['typography'],
+  files: ['files'],
   editor: ['writing', 'code'],
-  files: ['files']
+  appearance: ['typography']
 }

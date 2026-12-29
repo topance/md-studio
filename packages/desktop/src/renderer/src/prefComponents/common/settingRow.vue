@@ -47,11 +47,11 @@ const notesId = `preference-note-${useId()}`
 <style>
 .pref-setting-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 42%);
-  align-items: start;
-  gap: 12px 24px;
-  margin: 16px 0;
-  font-size: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 40%);
+  align-items: center;
+  gap: 8px 20px;
+  margin: 10px 0;
+  font-size: 13.5px;
   color: var(--editorColor);
 }
 .pref-setting-row.is-compact {
@@ -60,16 +60,16 @@ const notesId = `preference-note-${useId()}`
 .pref-setting-name {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  line-height: 1.5;
+  gap: 5px;
+  min-height: 28px;
+  line-height: 1.45;
 }
 .pref-setting-label,
 .pref-setting-control {
   min-width: 0;
 }
 .pref-setting-control {
-  align-self: start;
+  align-self: center;
 }
 .pref-setting-control > .el-select,
 .pref-setting-control > .el-input,
@@ -77,15 +77,15 @@ const notesId = `preference-note-${useId()}`
   width: 100%;
 }
 .pref-setting-row .notes {
-  margin-top: 4px;
-  line-height: 1.5;
+  margin-top: 2px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .pref-setting-row .el-input,
 .pref-setting-row .el-select,
 .pref-setting-row .el-autocomplete {
-  --el-fill-color-blank: transparent;
-  --el-input-bg-color: transparent;
+  --el-fill-color-blank: var(--editorBgColor);
+  --el-input-bg-color: var(--editorBgColor);
   --el-border-color: var(--editorColor10);
   --el-text-color-regular: var(--editorColor);
   --el-text-color-placeholder: var(--editorColor30);

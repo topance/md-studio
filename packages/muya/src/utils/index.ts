@@ -244,20 +244,70 @@ export function escapeInBlockHtml(html: string) {
     );
 }
 
+function isWhitespaceCode(code: number): boolean {
+    if (code <= 0x20)
+        return code === 0x20 || (code >= 0x09 && code <= 0x0D);
+    if (code < 0xA0)
+        return false;
+    return (
+        code === 0xA0
+        || code === 0x1680
+        || (code >= 0x2000 && code <= 0x200A)
+        || code === 0x2028
+        || code === 0x2029
+        || code === 0x202F
+        || code === 0x205F
+        || code === 0x3000
+        || code === 0xFEFF
+    );
+}
+
 export function wordCount(markdown: string) {
-    const paragraph = markdown.split(/\n{2,}/).filter(line => line).length;
-    let word = 0;
+    const len = markdown.length;
+    let paragraph = 0;
+    let chineseWordLength = 0;
+    let tokenCount = 0;
     let character = 0;
-    let all = 0;
+    let inParagraph = false;
+    let inToken = false;
 
-    const removedChinese = markdown.replace(/[\u4E00-\u9FA5]/g, '');
-    const tokens = removedChinese.split(/\s+/).filter(t => t);
-    const chineseWordLength = markdown.length - removedChinese.length;
-    word += chineseWordLength + tokens.length;
-    character += tokens.reduce((acc, t) => acc + t.length, 0) + chineseWordLength;
-    all += markdown.length;
+    for (let i = 0; i < len;) {
+        const code = markdown.charCodeAt(i);
+        if (code === 10 && i + 1 < len && markdown.charCodeAt(i + 1) === 10) {
+            inParagraph = false;
+            inToken = false;
+            i += 2;
+            while (i < len && markdown.charCodeAt(i) === 10)
+                i++;
+            continue;
+        }
+        if (!inParagraph) {
+            paragraph++;
+            inParagraph = true;
+        }
+        if (code >= 0x4E00 && code <= 0x9FA5) {
+            chineseWordLength++;
+            character++;
+        }
+        else if (isWhitespaceCode(code)) {
+            inToken = false;
+        }
+        else {
+            character++;
+            if (!inToken) {
+                tokenCount++;
+                inToken = true;
+            }
+        }
+        i++;
+    }
 
-    return { word, paragraph, character, all };
+    return {
+        word: chineseWordLength + tokenCount,
+        paragraph,
+        character,
+        all: len,
+    };
 }
 
 export function sanitize(html: string, purifyOptions: Config, disableHtml: boolean) {

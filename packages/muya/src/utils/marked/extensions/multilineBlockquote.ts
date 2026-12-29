@@ -24,8 +24,13 @@ export default function multilineBlockquoteExtension(enabled: boolean): MarkedEx
                 name: 'multilineBlockquote',
                 level: 'block',
                 start(src: string) {
+                    // Marked uses start() only to interrupt the current paragraph, which ends at a blank line.
+                    const blankIdx = src.indexOf('\n\n');
+                    const head = blankIdx === -1 ? src : src.slice(0, blankIdx);
+                    if (!head.includes('\n>>>'))
+                        return;
                     // Marked calls this with `src.slice(1)`.
-                    const m = /\n>>>[ \t]*(?:\n|$)/.exec(src);
+                    const m = /\n>>>[ \t]*(?:\n|$)/.exec(head);
                     return m ? m.index + 1 : undefined;
                 },
                 tokenizer(src: string): Tokens.Generic | undefined {

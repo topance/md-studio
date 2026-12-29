@@ -30,7 +30,9 @@
       "closeWindow": "关闭窗口",
       "quit": "退出",
       "preferences": "偏好设置",
-      "addFolder": "添加文件夹…"
+      "addFolder": "添加文件夹…",
+      "exportDocx": "Word (.docx)…",
+      "exportPng": "高清长图 (.png)…"
     },
     "edit": {
       "edit": "编辑",
@@ -78,7 +80,19 @@
       "taskList": "任务列表",
       "looseListItem": "宽松列表项",
       "horizontalRule": "水平分割线",
-      "frontMatter": "前置元数据"
+      "frontMatter": "前置元数据",
+      "diagrams": "图表 / 流程图",
+      "diagramMermaid": "Mermaid 流程图 / 图表",
+      "diagramFlowchart": "Flowchart 流程图",
+      "diagramSequence": "Sequence 时序图",
+      "tableOfContents": "内容目录 ([TOC])",
+      "diagramMermaidSequence": "Mermaid 时序图",
+      "diagramMermaidGantt": "Mermaid 甘特图",
+      "diagramMermaidMindmap": "Mermaid 思维导图",
+      "diagramMermaidClass": "Mermaid 类图",
+      "diagramMermaidPie": "Mermaid 饼图",
+      "diagramMermaidEr": "Mermaid ER 图",
+      "diagramPlantuml": "PlantUML 图表"
     },
     "window": {
       "title": "窗口",
@@ -180,7 +194,13 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night 浅色",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses 浅色"
+      "ulyssesLight": "Ulysses 浅色",
+      "typoraGithub": "GitHub（经典）",
+      "typoraGothic": "Gothic（现代）",
+      "typoraNewsprint": "Newsprint（书卷）",
+      "typoraNight": "Night（暗黑）",
+      "typoraPixyll": "Pixyll（优雅）",
+      "typoraVue": "Vue（清新）"
     }
   },
   "contextMenu": {
@@ -265,7 +285,7 @@
       "collapse": "收起目录",
       "empty": "暂无标题",
       "resize": "调整目录宽度",
-      "title": "目录",
+      "title": "大纲",
       "expandAll": "全部展开",
       "collapseAll": "全部折叠"
     },
@@ -363,7 +383,7 @@
     "toc": {
       "description": "要在导出文档中显示目录，请在正文中单独一行输入 [TOC]。目录将生成在该位置。",
       "label": "目录",
-      "title": "目录",
+      "title": "大纲",
       "includeTopHeading": "包含一级标题",
       "includeTopHeadingDetail": "在目录中包含所有一级（H1）标题。"
     },
@@ -409,16 +429,17 @@
     "title": "偏好设置",
     "learnMore": "了解更多：{name}",
     "search": {
-      "placeholder": "搜索偏好设置…"
+      "placeholder": "查找..."
     },
     "categories": {
       "general": "通用",
       "appearance": "外观",
-      "editor": "编辑",
-      "files": "文件与保存",
+      "editor": "编辑器",
+      "files": "文件",
       "markdown": "Markdown",
-      "images": "图片与导出",
-      "keybindings": "快捷键"
+      "images": "图像",
+      "keybindings": "快捷键",
+      "export": "导出"
     },
     "general": {
       "title": "通用",
@@ -716,7 +737,9 @@
         "light": "浅色",
         "dark": "深色"
       },
-      "noResults": "没有匹配的主题。"
+      "noResults": "没有匹配的主题。",
+      "openThemeFolder": "打开主题文件夹",
+      "moreThemes": "更多主题…"
     },
     "keybindings": {
       "title": "快捷键",
@@ -769,6 +792,14 @@
       "checking": "检测中…",
       "recheck": "重新检测",
       "failed": "检测失败，请重新检测。"
+    },
+    "export": {
+      "builtInTitle": "内置导出格式",
+      "builtInNote": "无需安装额外依赖，可直接通过「文件 → 导出」导出为以下文档与图片格式：",
+      "pdfDesc": "自动保留样式与 H1–H6 目录书签，适合正式阅读与打印。",
+      "docxDesc": "原生生成 Word 文档，保留标题大纲、表格、代码块与流程图。",
+      "htmlDesc": "带当前主题完整样式的单文件网页，方便分享与发布。",
+      "pngDesc": "按当前主题排版渲染导出高清长图，适合移动端分享。"
     }
   },
   "about": {

@@ -31,6 +31,7 @@ export const useLayoutStore = defineStore('layout', () => {
   const openedFilesHeight = ref(defaultLayout.sidebar.openedFiles.preferredHeightPx)
   let changed: (() => void) | undefined
   const showToc = outlineVisible
+  const sidebarTab = ref<'files' | 'outline'>('outline')
   const rightColumn = ref(defaultLayout.sidebar.activeView)
   const showSideBar = ref(defaultLayout.sidebar.visible)
   const showTabBar = ref(defaultLayout.tabBar.visible)
@@ -60,10 +61,34 @@ export const useLayoutStore = defineStore('layout', () => {
       sideBarWidth.value = normalizeSideBarWidth(layout.sideBarWidth)
   }
 
+  function SET_SIDEBAR_TAB(tab: 'files' | 'outline'): void {
+    sidebarTab.value = tab
+    if (rightColumn.value === 'search') {
+      rightColumn.value = 'files'
+    }
+    showSideBar.value = true
+  }
+
   function TOGGLE_LAYOUT_ENTRY(entryName: 'showSideBar' | 'showTabBar' | 'showToc'): void {
-    if (entryName === 'showToc') outlineVisible.value = !outlineVisible.value
-    else if (entryName === 'showSideBar') showSideBar.value = !showSideBar.value
-    else showTabBar.value = !showTabBar.value
+    if (entryName === 'showToc') {
+      if (outlinePosition.value === 'left') {
+        if (showSideBar.value && sidebarTab.value === 'outline' && rightColumn.value !== 'search') {
+          showSideBar.value = false
+          outlineVisible.value = false
+        } else {
+          sidebarTab.value = 'outline'
+          rightColumn.value = 'files'
+          showSideBar.value = true
+          outlineVisible.value = true
+        }
+      } else {
+        outlineVisible.value = !outlineVisible.value
+      }
+    } else if (entryName === 'showSideBar') {
+      showSideBar.value = !showSideBar.value
+    } else {
+      showTabBar.value = !showTabBar.value
+    }
   }
 
   function SET_SIDE_BAR_WIDTH(
@@ -210,6 +235,8 @@ export const useLayoutStore = defineStore('layout', () => {
     SET_OUTLINE_WIDTH,
     SET_OPENED_FILES,
     showToc,
+    sidebarTab,
+    SET_SIDEBAR_TAB,
     rightColumn,
     showSideBar,
     showTabBar,

@@ -131,6 +131,99 @@ export function resolveSentinelCursor(scrollPage: ScrollPage): ITextSelectionSta
     };
 }
 
+interface IStateSentinelHit {
+    path: (string | number)[];
+    offset: number;
+}
+
+function _findSentinelsInState(
+    state: TState[],
+): { anchorHit: IStateSentinelHit | null; focusHit: IStateSentinelHit | null } {
+    let anchorHit: IStateSentinelHit | null = null;
+    let focusHit: IStateSentinelHit | null = null;
+
+    const inspectText = (text: string, path: (string | number)[]) => {
+        if (!anchorHit) {
+            const idx = text.indexOf(ANCHOR_SENTINEL);
+            if (idx > -1)
+                anchorHit = { path, offset: idx };
+        }
+        if (!focusHit) {
+            const idx = text.indexOf(FOCUS_SENTINEL);
+            if (idx > -1)
+                focusHit = { path, offset: idx };
+        }
+    };
+
+    const visit = (node: unknown, path: (string | number)[]) => {
+        if (anchorHit && focusHit)
+            return;
+        if (node == null || typeof node !== 'object')
+            return;
+        const rec = node as Record<string, unknown>;
+        if (rec.name === 'code-block' && rec.meta && typeof rec.meta === 'object') {
+            const lang = (rec.meta as Record<string, unknown>).lang;
+            if (typeof lang === 'string')
+                inspectText(lang, [...path, 'meta', 'lang']);
+        }
+        if (typeof rec.text === 'string')
+            inspectText(rec.text, [...path, 'text']);
+        if (Array.isArray(rec.children)) {
+            for (let i = 0; i < rec.children.length; i++) {
+                if (anchorHit && focusHit)
+                    return;
+                visit(rec.children[i], [...path, 'children', i]);
+            }
+        }
+    };
+
+    for (let i = 0; i < state.length; i++) {
+        if (anchorHit && focusHit)
+            break;
+        visit(state[i], [i]);
+    }
+
+    return { anchorHit, focusHit };
+}
+
+// Pure in-memory equivalent of `resolveSentinelCursor`: resolves sentinel paths
+// directly on `TState[]` without destroying or rebuilding the live DOM tree.
+export function resolveSentinelCursorFromState(state: TState[]): ITextSelectionState | null {
+    const { anchorHit, focusHit } = _findSentinelsInState(state);
+
+    if (!anchorHit && !focusHit)
+        return null;
+
+    const anchor = anchorHit ?? focusHit!;
+    const focus = focusHit ?? anchorHit!;
+
+    let anchorOffset = anchor.offset;
+    let focusOffset = focus.offset;
+
+    const samePath
+        = anchor.path.length === focus.path.length
+            && anchor.path.every((seg, i) => seg === focus.path[i]);
+
+    if (samePath) {
+        if (anchorOffset <= focusOffset)
+            focusOffset = Math.max(focusOffset - ANCHOR_SENTINEL.length, anchorOffset);
+        else
+            anchorOffset = Math.max(anchorOffset - FOCUS_SENTINEL.length, focusOffset);
+    }
+
+    return {
+        kind: SelectionType.TEXT,
+        anchor: {
+            offset: anchorOffset,
+            path: anchor.path,
+        },
+        focus: {
+            offset: focusOffset,
+            path: focus.path,
+        },
+    };
+}
+
 // Mutate the supplied state at a text path with a clamped offset.
 // Return false when the path has no string text; callers must supply a throwaway clone.
 function _injectSentinelAtPath(

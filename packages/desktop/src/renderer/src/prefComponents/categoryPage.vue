@@ -3,46 +3,25 @@
     class="pref-category"
     :class="`pref-${category}`"
   >
-    <h4>{{ t(`preferences.categories.${category}`) }}</h4>
-    <theme-settings
-      v-if="category === 'appearance'"
-      embedded
-    />
-    <general-settings
-      v-if="generalGroups[category]"
-      :key="`general-${category}`"
-      :groups="generalGroups[category]"
-      embedded
-    />
-    <editor-settings
-      v-if="editorGroups[category]"
-      :key="`editor-${category}`"
-      :groups="editorGroups[category]"
-      embedded
-    >
-      <template #before-misc>
-        <spellchecker-settings
-          v-if="category === 'editor'"
-          embedded
-        />
-      </template>
-    </editor-settings>
-    <image-settings
-      v-if="category === 'images'"
-      embedded
-    />
+    <files-page v-if="category === 'files'" />
+    <editor-page v-else-if="category === 'editor'" />
+    <image-page v-else-if="category === 'images'" />
+    <markdown-page v-else-if="category === 'markdown'" />
+    <export-page v-else-if="category === 'export'" />
+    <appearance-page v-else-if="category === 'appearance'" />
+    <general-page v-else-if="category === 'general'" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import { generalGroups, editorGroups, type PreferenceCategoryId } from './categories'
-import GeneralSettings from './general/index.vue'
-import EditorSettings from './editor/index.vue'
-import ThemeSettings from './theme/index.vue'
-import SpellcheckerSettings from './spellchecker/index.vue'
-import ImageSettings from './image/index.vue'
+import type { PreferenceCategoryId } from './categories'
+import FilesPage from './typora/filesPage.vue'
+import EditorPage from './typora/editorPage.vue'
+import ImagePage from './typora/imagePage.vue'
+import MarkdownPage from './typora/markdownPage.vue'
+import ExportPage from './typora/exportPage.vue'
+import AppearancePage from './typora/appearancePage.vue'
+import GeneralPage from './typora/generalPage.vue'
 
 defineProps<{ category: PreferenceCategoryId }>()
-const { t } = useI18n()
 </script>

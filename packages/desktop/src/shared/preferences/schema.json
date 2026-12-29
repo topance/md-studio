@@ -13,17 +13,17 @@
   "titleBarStyle": {
     "description": "General--The title bar style (Windows and Linux system only).",
     "enum": ["custom", "native"],
-    "default": "custom"
+    "default": "native"
   },
   "openFilesInNewWindow": {
     "description": "General--Open files in a new window.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "openFolderInNewWindow": {
     "description": "General--Open folder via menu in a new window.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "zoom": {
     "description": "General--The zoom level. Between 0.5 and 2.0 inclusive.",
@@ -100,7 +100,7 @@
     "type": "number",
     "maximum": 32,
     "minimum": 12,
-    "default": 16
+    "default": 15
   },
   "lineHeight": {
     "description": "Editor--Line Height",
@@ -118,7 +118,7 @@
     "description": "Editor--Defines the maximum editor area width. An empty string or suffixes of ch (characters), px (pixels) or % (percentage) are allowed.",
     "type": "string",
     "pattern": "^(?:$|[0-9]+(?:ch|px|%)$)",
-    "default": ""
+    "default": "860px"
   },
   "codeFontSize": {
     "description": "Editor--Font size in code Block, the range is 12 ~ 18",
@@ -136,7 +136,7 @@
   "codeBlockLineNumbers": {
     "description": "Editor--Whether to show the line numbers",
     "type": "boolean",
-    "default": true
+    "default": false
   },
   "sourceCodeLineNumbers": {
     "description": "Editor--Show line numbers in source code mode",
@@ -228,7 +228,7 @@
   "hideQuickInsertHint": {
     "description": "Editor--Hide hint for quickly creating paragraphs",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "hideLinkPopup": {
     "description": "Editor--Hide link popup when the cursor is hover on the link",
@@ -295,12 +295,12 @@
   "superSubScript": {
     "description": "Markdown-Enable pandoc's markdown extension superscript and subscript.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "footnote": {
     "description": "Markdown-Enable pandoc's markdown extension footnote.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "texMathDollars": {
     "description": "Markdown-Enable pandoc's markdown extension tex_math_dollars.",
@@ -310,17 +310,17 @@
   "texMathGfm": {
     "description": "Markdown-Enable pandoc's markdown extension tex_math_gfm.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "texMathSingleBackslash": {
     "description": "Markdown-Enable pandoc's markdown extension tex_math_single_backslash.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "texMathDoubleBackslash": {
     "description": "Markdown-Enable pandoc's markdown extension tex_math_double_backslash.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "fancyLists": {
     "description": "Markdown--Enable pandoc's markdown extension fancy_lists.",
@@ -330,7 +330,7 @@
   "highlightSyntax": {
     "description": "Markdown-Enable the non-standard ==highlight== markdown syntax.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "inlineDiff": {
     "description": "Markdown-Enable the non-standard {+ … +} / [- … -] inline diff syntax.",
@@ -340,7 +340,7 @@
   "githubAlerts": {
     "description": "Markdown-Enable GitHub Alerts.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "multilineBlockquote": {
     "description": "Markdown-Enable the non-standard >>> … >>> multiline blockquote syntax.",
@@ -405,7 +405,7 @@
   "theme": {
     "description": "Theme--Select the theme used in MarkText",
     "type": "string",
-    "default": "light"
+    "default": "typora-github"
   },
   "followSystemTheme": {
     "description": "Theme--Use separate theme in dark mode.",
@@ -415,7 +415,7 @@
   "lightModeTheme": {
     "description": "Theme--Theme to use when system is in light mode.",
     "type": "string",
-    "default": "light"
+    "default": "typora-github"
   },
   "restoreEditors": {
     "description": "General--Restore opened files on startup.",
@@ -435,7 +435,7 @@
   "darkModeTheme": {
     "description": "Theme--Theme to use when system is in dark mode.",
     "type": "string",
-    "default": "dark"
+    "default": "typora-night"
   },
   "customCss": {
     "description": "Custom CSS--Custom CSS to apply to the current theme.--internal",
@@ -466,7 +466,7 @@
   "imagePreferRelativeDirectory": {
     "description": "Image--Whether to prefer the relative image directory.",
     "type": "boolean",
-    "default": false
+    "default": true
   },
   "imageRelativeDirectoryBase": {
     "description": "Image--Where relative images are copied.",

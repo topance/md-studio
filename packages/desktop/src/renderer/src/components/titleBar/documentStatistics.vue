@@ -2,7 +2,7 @@
   <el-popover
     v-model:visible="visible"
     trigger="hover"
-    placement="bottom-end"
+    :placement="placement"
     :width="280"
     :show-arrow="false"
     popper-class="document-statistics-popover"
@@ -108,14 +108,20 @@ import type { FileWordCount } from '@shared/types/files'
 import { formatCountPair, formatTimestamp } from './documentStatisticsFormat'
 import { loadStatMetric, saveStatMetric, type StatMetric } from './documentStatisticsPersistence'
 
-const props = defineProps<{
-  pathname?: string
-  wordCount?: FileWordCount | null
-  selectionWordCount?: FileWordCount | null
-  isSaved?: boolean
-  readOnly?: boolean
-  modeChanging?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    pathname?: string
+    wordCount?: FileWordCount | null
+    selectionWordCount?: FileWordCount | null
+    isSaved?: boolean
+    readOnly?: boolean
+    modeChanging?: boolean
+    placement?: 'bottom-end' | 'top-end'
+  }>(),
+  {
+    placement: 'bottom-end'
+  }
+)
 
 const emit = defineEmits<{
   'toggle-reading': [readOnly: boolean]

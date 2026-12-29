@@ -5,7 +5,7 @@
   >
     <tabs v-show="showTabBar" />
     <div class="container">
-      <document-outline />
+      <document-outline v-if="outlinePosition === 'right'" />
       <div class="document-body">
         <editor
           :markdown="markdown"
@@ -46,14 +46,14 @@ defineProps<{
   platform: string
 }>()
 
-const { effectiveSideBarWidth } = storeToRefs(useLayoutStore())
+const { effectiveSideBarWidth, outlinePosition } = storeToRefs(useLayoutStore())
 </script>
 
 <style scoped>
 .editor-with-tabs {
   position: relative;
-  height: 100%;
   flex: 1;
+  min-height: 0;
   min-width: 0;
   container-type: inline-size;
   display: flex;

@@ -107,25 +107,50 @@ class Parent extends TreeNode {
         if (last === ChangeSource.User || last === ChangeSource.Api)
             args.pop();
         const children = args as Parent[];
+        this.appendBatch(children, source);
+    }
+
+    /** Batch-append without variadic spread stack limits or per-child live DOM reflows. */
+    appendBatch(children: Parent[], source: ChangeSource = ChangeSource.Api) {
+        if (!this.muya.canMutate || children.length === 0)
+            return;
 
         if (source === ChangeSource.User)
             this.transactions.captureSelection();
 
-        children.forEach((node) => {
-            node.parent = this;
-            const { domNode } = node;
-            this.domNode!.appendChild(domNode!);
-        });
+        let hasFoldedHeading = false;
+        if (children.length > 1 && this.domNode?.ownerDocument) {
+            const fragment = this.domNode.ownerDocument.createDocumentFragment();
+            for (let i = 0; i < children.length; i++) {
+                const node = children[i]!;
+                node.parent = this;
+                fragment.appendChild(node.domNode!);
+                this.children.insertBefore(node);
+                if (!hasFoldedHeading && isFoldableHeading(node) && node.folded)
+                    hasFoldedHeading = true;
+            }
+            this.domNode.appendChild(fragment);
+        }
+        else {
+            for (let i = 0; i < children.length; i++) {
+                const node = children[i]!;
+                node.parent = this;
+                this.domNode!.appendChild(node.domNode!);
+                this.children.insertBefore(node);
+                if (!hasFoldedHeading && isFoldableHeading(node) && node.folded)
+                    hasFoldedHeading = true;
+            }
+        }
 
-        this.children.append(...children);
-        refreshFoldVisibility(this, children.some(node => isFoldableHeading(node) && node.folded));
+        refreshFoldVisibility(this, hasFoldedHeading);
 
         if (source === ChangeSource.User) {
-            children.forEach((node) => {
+            for (let i = 0; i < children.length; i++) {
+                const node = children[i]!;
                 const path = node._getJsonPath();
                 const state = node.getState();
                 this.transactions.insertOperation(path, state);
-            });
+            }
         }
     }
 
@@ -229,9 +254,38 @@ class Parent extends TreeNode {
     }
 
     protected empty() {
-        this.forEach((child) => {
-            this.removeChild(child, ChangeSource.Api);
-        });
+        let cur = this.children.head;
+        while (cur) {
+            const next = cur.next;
+            cur.parent = null;
+            cur.prev = null;
+            cur.next = null;
+            cur = next;
+        }
+        this.children.head = null;
+        this.children.tail = null;
+        this.children.length = 0;
+        if (this.domNode) {
+            if (this.attachments.length === 0) {
+                this.domNode.textContent = '';
+            }
+            else {
+                // Keep attachment DOM nodes intact while clearing child block nodes.
+                const attachmentNodes = new Set<Node>();
+                this.attachments.forEach((att) => {
+                    if (att.domNode)
+                        attachmentNodes.add(att.domNode);
+                });
+                let child = this.domNode.firstChild;
+                while (child) {
+                    const nextChild = child.nextSibling;
+                    if (!attachmentNodes.has(child))
+                        this.domNode.removeChild(child);
+                    child = nextChild;
+                }
+            }
+        }
+        refreshFoldVisibility(this);
     }
 
     removeChild(node: TreeNode, source: ChangeSource = ChangeSource.User) {
@@ -285,13 +339,17 @@ class Parent extends TreeNode {
         const stack: TreeNode[] = [this];
 
         while (stack.length) {
-            const node = stack.shift()!;
+            const node = stack.pop()!;
 
             callback(node);
 
             if (node.isParent()) {
-                // Prepend children in order so traversal visits the first document block first.
-                node.children.forEach((child, i) => stack.splice(i, 0, child));
+                // Push children in reverse order so LIFO pop visits the first block first in O(N).
+                let cur = node.children.tail;
+                while (cur) {
+                    stack.push(cur);
+                    cur = cur.prev;
+                }
             }
         }
     }

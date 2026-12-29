@@ -1,27 +1,43 @@
 <template>
   <div class="recent-files-projects">
     <div class="centered-group">
-      {{ t('recent.noTabsOpen') }}
-      <el-button
-        text
-        bg
-        type="primary"
-        @click="newFile"
-      >
-        {{ t('recent.newFile') }}
-      </el-button>
+      <div class="empty-hint">
+        {{ t('recent.noTabsOpen') }}
+      </div>
+      <div class="action-row">
+        <button
+          type="button"
+          class="button-primary typora-empty-btn"
+          @click="newFile"
+        >
+          {{ t('recent.newFile') }}
+        </button>
+        <button
+          type="button"
+          class="button typora-empty-btn"
+          @click="openFolder"
+        >
+          {{ t('sideBar.tree.openFolder') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useEditorStore } from '@/store/editor'
+import { useProjectStore } from '@/store/project'
 import { t } from '../../i18n'
 
 const editorStore = useEditorStore()
+const projectStore = useProjectStore()
 
 const newFile = () => {
   editorStore.NEW_UNTITLED_TAB({})
+}
+
+const openFolder = () => {
+  projectStore.ASK_FOR_OPEN_PROJECT()
 }
 </script>
 
@@ -31,25 +47,30 @@ const newFile = () => {
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  & .centered-group {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--editorColor);
-    & .el-button {
-      margin-top: 20px;
-    }
-    & .el-button.is-text.is-has-bg {
-      background-color: var(--buttonPrimaryBgColor);
-      color: var(--buttonPrimaryFontColor);
-      border-color: transparent;
-    }
-    & .el-button.is-text.is-has-bg:hover,
-    & .el-button.is-text.is-has-bg:focus {
-      background-color: var(--buttonPrimaryBgColorHover);
-      color: var(--buttonPrimaryFontColorHover);
-    }
-  }
+  justify-content: center;
+  user-select: none;
+}
+
+.centered-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  color: var(--editorColor50);
+}
+
+.empty-hint {
+  font-size: 14px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+
+.typora-empty-btn {
+  font-size: 13px;
+  padding: 6px 16px;
+  border-radius: 4px;
 }
 </style>

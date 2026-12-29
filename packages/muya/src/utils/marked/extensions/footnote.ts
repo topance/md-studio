@@ -56,8 +56,13 @@ export default function footnoteExtension(): MarkedExtension {
                 start(src: string) {
                     if (inFootnoteBody)
                         return;
+                    // Marked uses start() only to interrupt the current paragraph, which ends at a blank line.
+                    const blankIdx = src.indexOf('\n\n');
+                    const head = blankIdx === -1 ? src : src.slice(0, blankIdx);
+                    if (!head.includes('\n[^'))
+                        return;
                     // Marked passes src.slice(1); only a real newline before the identifier ends a paragraph.
-                    const m = /\n\[\^[^^[\]\s]+(?<!\\)\]:/.exec(src);
+                    const m = /\n\[\^[^^[\]\s]+(?<!\\)\]:/.exec(head);
                     return m ? m.index + 1 : undefined;
                 },
                 tokenizer(src: string): IFootnoteToken | undefined {

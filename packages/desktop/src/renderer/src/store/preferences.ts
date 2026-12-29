@@ -13,7 +13,7 @@ export type PreferHeadingStyle = 'atx' | 'setext'
 export type FrontmatterType = '-' | ';' | '{' | '+'
 export type SequenceTheme = 'hand' | 'simple'
 export type ImageInsertAction = 'folder' | 'path' | 'upload'
-export type ImageRelativeDirectoryBase = 'file' | 'root'
+export type ImageRelativeDirectoryBase = 'file' | 'folder'
 export type FileSortBy = 'created' | 'modified' | 'title'
 export type FileSortOrder = 'asc' | 'desc'
 
@@ -146,9 +146,9 @@ export const usePreferencesStore = defineStore('preferences', {
   state: (): PreferencesState => ({
     autoSave: false,
     autoSaveDelay: 5000,
-    titleBarStyle: 'custom',
-    openFilesInNewWindow: false,
-    openFolderInNewWindow: false,
+    titleBarStyle: 'native',
+    openFilesInNewWindow: true,
+    openFolderInNewWindow: true,
     zoom: 1.0,
     hideScrollbar: false,
     smoothScrolling: true,

@@ -2,13 +2,30 @@
   <div
     class="editor-wrapper"
     :class="[
-      { typewriter: typewriter, focus: focus, source: sourceCode, 'viewer-open': viewerOpen }
+      {
+        typewriter: typewriter,
+        focus: focus,
+        source: sourceCode,
+        'viewer-open': viewerOpen,
+        'is-large-document': isLargeDocument
+      }
     ]"
     :dir="textDirection"
   >
     <div
       ref="editorRef"
       class="editor-component"
+    />
+    <typora-table-bar
+      v-if="!sourceCode"
+      :editor="editor"
+      :container="editorRef"
+      :read-only="!!currentFile?.readOnly"
+    />
+    <typora-code-copy
+      v-if="!sourceCode"
+      :editor="editor"
+      :container="editorRef"
     />
     <media-viewer
       ref="mediaViewer"
@@ -122,9 +139,13 @@ import { getMuyaLocale } from '@/util/muyaLocale'
 import { createMuyaShortcutResolvers } from '@/util/muyaShortcuts'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import { exportStyledHTML, type HeaderFooterPart } from '@/util/exportHtml'
+import { DIAGRAM_TEMPLATES } from '@/util/diagramTemplates'
+import { captureRenderedDiagrams } from '@/util/diagramSnapshot'
 import { applyCursor, isIndexCursor } from '@/util/cursor'
 import EditorSearch from '../search/index.vue'
 import MediaViewer from '../mediaViewer/index.vue'
+import TyporaTableBar from './typoraTableBar.vue'
+import TyporaCodeCopy from './typoraCodeCopy.vue'
 import bus from '@/bus'
 import { DEFAULT_EDITOR_FONT_FAMILY, DEFAULT_CODE_FONT_FAMILY } from '@/config'
 import notice from '@/services/notification'
@@ -176,6 +197,9 @@ const preferencesStore = usePreferencesStore()
 const editorStore = useEditorStore()
 const commandCenterStore = useCommandCenterStore()
 const projectStore = useProjectStore()
+const isLargeDocument = computed(
+  () => (editorStore.currentFile?.markdown?.length ?? props.markdown?.length ?? 0) > 150_000
+)
 
 const {
   preferLooseListItem,
@@ -284,14 +308,26 @@ let spellchecker: SpellChecker | null = null
 let switchLanguageCommand: SpellcheckerLanguageCommand | null = null
 // The engine has no `scroll` event; we listen on the scroll container directly.
 let scrollHandler: ((e: Event) => void) | null = null
+let scrollRafId: number | null = null
+let largeDocTocTimer: ReturnType<typeof setTimeout> | null = null
+const LARGE_DOC_TOC_THRESHOLD = 100_000
 
 // Keep engine undo history per tab; the store uses a separate save-tracking history shape.
 const engineHistoryByTab = new Map<string, ISerializedHistory>()
 
 const headingFoldsByTab = new Map<string, { markdown: string; folds: IHeadingFoldState[] }>()
 
-const captureHeadingFolds = (): void => {
+const cancelPendingLargeDocToc = (): void => {
+  if (largeDocTocTimer !== null) {
+    clearTimeout(largeDocTocTimer)
+    largeDocTocTimer = null
+  }
+}
+
+const captureOutgoingTabState = (): void => {
+  cancelPendingLargeDocToc()
   if (!editor.value || !renderedDocumentId || !tabs.value.some(tab => tab.id === renderedDocumentId)) return
+  engineHistoryByTab.set(renderedDocumentId, editor.value.getHistory())
   headingFoldsByTab.set(renderedDocumentId, {
     markdown: editor.value.getMarkdown(),
     folds: editor.value.getHeadingFoldState()
@@ -431,7 +467,7 @@ watch(sourceCode, (isSource) => {
   }
   nextTick(() => {
     if (selectionChange.value) {
-      pushSelectionMenuState(selectionChange.value as ISelectionChangePayload)
+      pushSelectionMenuState(selectionChange.value as ISelectionChangePayload, true)
     } else {
       window.electron.ipcRenderer.send('mt::set-editor-format-menus-enabled', windowId, true)
     }
@@ -1273,7 +1309,7 @@ const handleExport = async (options: unknown) => {
   const opts = options as ExportOptions
   const { type, headerFooterStyled, htmlTitle } = opts
 
-  if (!/^pdf|print|styledHtml$/.test(type)) {
+  if (!/^pdf|print|styledHtml|docx|png$/.test(type)) {
     throw new Error(`Invalid type to export: "${type}".`)
   }
 
@@ -1292,6 +1328,35 @@ const handleExport = async (options: unknown) => {
   const footer = (opts.footer ?? null) as HeaderFooterPart | null
 
   switch (type) {
+    case 'docx': {
+      const diagramImages = sourceCode.value ? [] : await captureRenderedDiagrams(editorRef.value)
+      editorStore.EXPORT({
+        type,
+        content: markdown,
+        pageOptions: { diagramImages }
+      })
+      break
+    }
+    case 'png': {
+      try {
+        const content = await exportStyledHTML(muya, markdown, {
+          title: htmlTitle || '',
+          printOptimization: false,
+          extraCss,
+          tocOptions,
+          dir: props.textDirection
+        })
+        editorStore.EXPORT({ type, content })
+      } catch (err) {
+        log.error('Failed to export PNG:', err)
+        notice.notify({
+          title: 'Export error',
+          type: 'error',
+          message: `Error while exporting PNG: ${(err as Error).message || err}`
+        })
+      }
+      break
+    }
     case 'styledHtml': {
       try {
         const content = await exportStyledHTML(muya, markdown, {
@@ -1384,21 +1449,21 @@ const handlePrintServiceClearup = () => {
 // every muya selection-change, and again right after a paragraph action: a no-op
 // action (e.g. "Paragraph" inside a list/quote) fires no selection-change, so the
 // clicked checkbox menu item's auto-toggled OS checkmark would otherwise linger.
-const pushSelectionMenuState = (changes: ISelectionChangePayload) => {
+const pushSelectionMenuState = (changes: ISelectionChangePayload, force = false) => {
   const { selection } = changes
   editorStore.SELECTION_CHANGE({
     ...adaptSelectionChange(changes),
     // Read the live block tree (O(1)) rather than getState(), which deep-clones
     // the whole document — this runs on every cursor move.
     hasFrontMatter: editor.value?.editor?.scrollPage?.firstChild?.blockName === 'frontmatter'
-  })
+  }, force)
   const formats =
     selection?.kind === SelectionType.TEXT
       ? selection.context.formats.map((token) => ({
           ...token
         }))
       : []
-  editorStore.SELECTION_FORMATS(formats)
+  editorStore.SELECTION_FORMATS(formats, force)
 }
 
 const handleEditParagraph = (type: unknown) => {
@@ -1412,13 +1477,27 @@ const handleEditParagraph = (type: unknown) => {
     nextTick(() => {
       rowInput.value?.focus()
     })
+  } else if (type === 'toc' && editor.value) {
+    editor.value.insertParagraph('after', '[TOC]', true)
+  } else if (typeof type === 'string' && type.startsWith('diagram-template:') && editor.value) {
+    const key = type.slice('diagram-template:'.length)
+    const spec = DIAGRAM_TEMPLATES[key]
+    if (spec) {
+      editor.value.updateParagraph(spec.engineType)
+      const activeBlock = editor.value.editor.activeContentBlock
+      if (activeBlock && activeBlock.text.trim() === '') {
+        activeBlock.text = spec.code
+        activeBlock.setCursor(spec.code.length, spec.code.length, true)
+        activeBlock.update()
+      }
+    }
   } else if (editor.value) {
     editor.value.updateParagraph(type as string)
     // Re-sync the menu so a no-op action (e.g. "Paragraph" inside a list/quote)
     // does not leave the clicked checkbox item checked. A real conversion fires
     // its own selection-change, which resyncs again.
     if (selectionChange.value) {
-      pushSelectionMenuState(selectionChange.value as ISelectionChangePayload)
+      pushSelectionMenuState(selectionChange.value as ISelectionChangePayload, true)
     }
   }
 }
@@ -1465,7 +1544,7 @@ interface FileLoadedPayload {
 const setMarkdownToEditor = (payload: unknown) => {
   const { id, markdown: newMarkdown, cursor: newCursor } = (payload ?? {}) as FileLoadedPayload
   if (editor.value) {
-    captureHeadingFolds()
+    captureOutgoingTabState()
     // `setContent` resets the document and clears the undo history; only set a
     // cursor afterwards (a freshly-opened file has no history to restore).
     editor.value.setContent(newMarkdown ?? '')
@@ -1523,7 +1602,7 @@ const handleFileChange = (payload: unknown) => {
   if (!container) return
 
   if (typeof newMarkdown === 'string') {
-    captureHeadingFolds()
+    captureOutgoingTabState()
     // Returning from source-code mode: the WYSIWYG engine is never unmounted
     // while source mode is up (index.vue overlays it via `v-if`), so it still
     // holds the PRE-source-mode document and undo history. Record the bulk
@@ -1936,9 +2015,22 @@ onMounted(() => {
     const markdown = editor.value.getMarkdown()
     renderedDocumentId = id
     renderedMarkdown = markdown
-    // Persist engine undo history separately from content-based save tracking.
-    const engineHistory = editor.value.getHistory()
-    engineHistoryByTab.set(id, engineHistory)
+
+    const isLargeDoc = markdown.length > LARGE_DOC_TOC_THRESHOLD
+    let toc: ReturnType<Muya['getTOC']> | undefined
+    if (isLargeDoc) {
+      cancelPendingLargeDocToc()
+      largeDocTocTimer = setTimeout(() => {
+        largeDocTocTimer = null
+        if (editor.value && currentFile.value?.id === id) {
+          editorStore.REFRESH_TOC(editor.value.getTOC())
+        }
+      }, 250)
+    } else {
+      cancelPendingLargeDocToc()
+      toc = editor.value.getTOC()
+    }
+
     editorStore.LISTEN_FOR_CONTENT_CHANGE({
       id,
       markdown,
@@ -1947,8 +2039,7 @@ onMounted(() => {
       // Synthetic, desktop-shaped history so the store's save/dirty tracking
       // keeps working (the engine history shape is incompatible).
       history: makeSyntheticHistory(id, markdown),
-      toc: editor.value.getTOC(),
-      blocks: editor.value.getState()
+      ...(toc ? { toc } : {})
     })
   })
 
@@ -1956,10 +2047,14 @@ onMounted(() => {
   // so the desktop can persist each tab's scroll position.
   scrollHandler = () => {
     documentViewChanged()
-    if (!sourceCode.value) updateActiveHeading(container.getBoundingClientRect().top + 80)
-    if (currentFile.value) {
-      editorStore.updateScrollPosition(currentFile.value.id, container.scrollTop)
-    }
+    if (scrollRafId !== null) return
+    scrollRafId = requestAnimationFrame(() => {
+      scrollRafId = null
+      if (!sourceCode.value) updateActiveHeading(container.getBoundingClientRect().top + 80)
+      if (currentFile.value) {
+        editorStore.updateScrollPosition(currentFile.value.id, container.scrollTop)
+      }
+    })
   }
   container.addEventListener('scroll', scrollHandler, { passive: true })
 
@@ -2104,6 +2199,11 @@ onBeforeUnmount(() => {
 
   // Remove the manual scroll listener; engine `on(...)` listeners are torn down
   // by `destroy()` → `eventCenter.unsubscribeAll()`.
+  cancelPendingLargeDocToc()
+  if (scrollRafId !== null) {
+    cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
   if (scrollHandler && editor.value) {
     const container = getScrollContainer()
     container?.removeEventListener('scroll', scrollHandler)

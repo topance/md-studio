@@ -459,31 +459,38 @@ const replace = (isSingle = true) => {
 <style scoped>
 .search-bar {
   position: absolute;
-  width: 432px;
-  padding: 0;
-  top: 0;
-  right: 20px;
-  border-radius: 3px;
+  width: 448px;
+  padding: 6px 8px;
+  top: 8px;
+  right: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--floatBorderColor);
   z-index: 999;
   box-shadow: var(--floatShadow);
   background: var(--floatBgColor);
   display: flex;
   flex-direction: row;
+  align-items: flex-start;
+  gap: 4px;
 }
 .search-bar button:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: default;
 }
 
 .search-bar .left-arrow {
-  width: 20px;
+  width: 22px;
+  height: 28px;
+  border-radius: 4px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--sideBarIconColor);
 }
 .search-bar .left-arrow:hover {
   background: var(--floatHoverColor);
+  color: var(--editorColor80);
 }
 .search-bar .left-arrow svg {
   height: 12px;
@@ -495,26 +502,30 @@ const replace = (isSingle = true) => {
 
 .search-bar .right-controls {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .search-bar .close-search {
   flex: 0 0 24px;
   height: 28px;
-  margin: 4px 4px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--sideBarIconColor);
 }
 .search-bar .close-search:hover {
   background: var(--floatHoverColor);
+  color: var(--editorColor80);
 }
 .search,
 .replace {
   height: 28px;
   display: flex;
-  padding: 4px 10px 0 4px;
-  margin-bottom: 5px;
+  align-items: center;
+  gap: 6px;
 }
 
 .search-bar .button {
@@ -524,67 +535,86 @@ const replace = (isSingle = true) => {
   height: 28px;
   width: 28px;
   text-align: center;
-  padding: 5px;
-  display: inline-block;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 500;
+  border-radius: 4px;
   color: var(--sideBarIconColor);
+  border: 1px solid var(--floatBorderColor);
+  background: var(--editorBgColor);
   &.left {
-    margin-right: 10px;
+    margin-right: 0;
   }
   &.right {
-    margin-left: 10px;
+    margin-left: 0;
   }
+}
+.search-bar .button:hover:not(:disabled) {
+  background: var(--floatHoverColor);
+  color: var(--editorColor80);
 }
 .button.active {
   color: var(--themeColor);
 }
 .search-bar .button > svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 .search-bar .button:active {
-  opacity: 0.5;
+  opacity: 0.7;
 }
 .input-wrapper {
   display: flex;
   flex: 1;
+  min-width: 0;
   position: relative;
-  border: 1px solid var(--inputBgColor);
-  background: var(--inputBgColor);
-  border-radius: 3px;
+  border: 1px solid var(--floatBorderColor);
+  background: var(--editorBgColor);
+  border-radius: 4px;
   overflow: visible;
+  transition: border-color 0.15s ease;
 }
 .input-wrapper.error {
   border: 1px solid var(--notificationErrorBg);
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
 }
-/* The toggles are 24px targets (WCAG 2.5.8) laid edge to edge, which keeps
-   the icons where the 20px boxes with 2px margins put them. */
 .input-wrapper .controls {
-  position: absolute;
-  top: 4px;
-  right: 10px;
-  font-size: 12px;
   display: flex;
   align-items: center;
-  color: var(--sideBarTitleColor);
+  flex-shrink: 0;
+  padding-right: 4px;
+  font-size: 11px;
+  color: var(--editorColor50);
   & > span.search-result {
-    height: 20px;
-    margin-right: 5px;
-    line-height: 17px;
+    height: 18px;
+    padding: 0 5px;
+    margin-right: 2px;
+    line-height: 18px;
+    border-radius: 3px;
+    background: var(--editorColor04);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   & > button {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
     &:hover {
-      color: var(--sideBarIconColor);
+      background: var(--floatHoverColor);
     }
     & > svg {
+      width: 13px;
+      height: 13px;
       fill: var(--sideBarIconColor);
       &:hover {
         fill: var(--highlightThemeColor);
       }
+    }
+    &.active {
+      background: var(--themeColor10);
     }
     &.active svg {
       fill: var(--highlightThemeColor);
@@ -596,29 +626,29 @@ const replace = (isSingle = true) => {
   position: absolute;
   top: 27px;
   width: calc(100% + 2px);
-  height: 28px;
+  height: 26px;
   left: -1px;
   padding: 0 8px;
   box-sizing: border-box;
-  border-bottom-left-radius: 3px;
-  border-bottom-right-radius: 3px;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
   background: var(--notificationErrorBg);
-  line-height: 28px;
+  line-height: 26px;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 12px;
   z-index: 1;
 }
 
 .input-wrapper input {
   flex: 1;
+  min-width: 0;
   padding: 0 8px;
   height: 26px;
   outline: none;
   border: none;
   box-sizing: border-box;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--editorColor);
-  padding: 0 8px;
   background: transparent;
 }
 </style>

@@ -30,7 +30,9 @@
       "closeWindow": "關閉視窗",
       "quit": "退出",
       "preferences": "偏好設定",
-      "addFolder": "加入資料夾…"
+      "addFolder": "加入資料夾…",
+      "exportDocx": "Word (.docx)…",
+      "exportPng": "高畫質長圖 (.png)…"
     },
     "edit": {
       "edit": "編輯",
@@ -78,7 +80,19 @@
       "taskList": "任務清單",
       "looseListItem": "鬆散清單項目",
       "horizontalRule": "水平線",
-      "frontMatter": "前置資料"
+      "frontMatter": "前置資料",
+      "diagrams": "圖表 / 流程圖",
+      "diagramMermaid": "Mermaid 流程圖 / 圖表",
+      "diagramFlowchart": "Flowchart 流程圖",
+      "diagramSequence": "Sequence 時序圖",
+      "tableOfContents": "內容目錄 ([TOC])",
+      "diagramMermaidSequence": "Mermaid 時序圖",
+      "diagramMermaidGantt": "Mermaid 甘特圖",
+      "diagramMermaidMindmap": "Mermaid 心智圖",
+      "diagramMermaidClass": "Mermaid 類別圖",
+      "diagramMermaidPie": "Mermaid 圓餅圖",
+      "diagramMermaidEr": "Mermaid ER 圖",
+      "diagramPlantuml": "PlantUML 圖表"
     },
     "window": {
       "title": "視窗",
@@ -180,7 +194,13 @@
       "tokyoNight": "Tokyo Night",
       "tokyoNightLight": "Tokyo Night 淺色",
       "tokyoNightStorm": "Tokyo Night Storm",
-      "ulyssesLight": "Ulysses 淺色"
+      "ulyssesLight": "Ulysses 淺色",
+      "typoraGithub": "GitHub（經典）",
+      "typoraGothic": "Gothic（現代）",
+      "typoraNewsprint": "Newsprint（書卷）",
+      "typoraNight": "Night（暗黑）",
+      "typoraPixyll": "Pixyll（優雅）",
+      "typoraVue": "Vue（清新）"
     }
   },
   "contextMenu": {
@@ -418,7 +438,8 @@
       "files": "檔案與儲存",
       "markdown": "Markdown",
       "images": "圖片與匯出",
-      "keybindings": "快捷鍵"
+      "keybindings": "快捷鍵",
+      "export": "匯出"
     },
     "general": {
       "title": "一般",
@@ -716,7 +737,9 @@
         "light": "淺色",
         "dark": "深色"
       },
-      "noResults": "沒有符合的主題。"
+      "noResults": "沒有符合的主題。",
+      "openThemeFolder": "開啟主題資料夾",
+      "moreThemes": "更多主題…"
     },
     "keybindings": {
       "title": "按鍵綁定",
@@ -769,6 +792,14 @@
       "checking": "偵測中…",
       "recheck": "重新偵測",
       "failed": "偵測失敗，請重新偵測。"
+    },
+    "export": {
+      "builtInTitle": "內建匯出格式",
+      "builtInNote": "無需安裝額外相依項目，可直接從「檔案 → 匯出」匯出以下格式：",
+      "pdfDesc": "自動保留樣式與 H1–H6 目錄書籤。",
+      "docxDesc": "原生產生 Word 文件，保留標題大綱、表格、程式碼與流程圖。",
+      "htmlDesc": "包含目前主題樣式的單一 HTML 網頁。",
+      "pngDesc": "依目前主題排版匯出高解析長圖。"
     }
   },
   "about": {

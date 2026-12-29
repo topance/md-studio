@@ -112,6 +112,83 @@ export default function(
         }
       },
       {
+        id: 'diagramsMenuItem',
+        label: t('menu.paragraph.diagrams'),
+        submenu: [
+          {
+            id: 'diagramMermaidMenuItem',
+            label: t('menu.paragraph.diagramMermaid'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-flowchart')
+            }
+          },
+          {
+            id: 'diagramMermaidSequenceMenuItem',
+            label: t('menu.paragraph.diagramMermaidSequence'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-sequence')
+            }
+          },
+          {
+            id: 'diagramMermaidGanttMenuItem',
+            label: t('menu.paragraph.diagramMermaidGantt'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-gantt')
+            }
+          },
+          {
+            id: 'diagramMermaidMindmapMenuItem',
+            label: t('menu.paragraph.diagramMermaidMindmap'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-mindmap')
+            }
+          },
+          {
+            id: 'diagramMermaidClassMenuItem',
+            label: t('menu.paragraph.diagramMermaidClass'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-class')
+            }
+          },
+          {
+            id: 'diagramMermaidPieMenuItem',
+            label: t('menu.paragraph.diagramMermaidPie'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-pie')
+            }
+          },
+          {
+            id: 'diagramMermaidErMenuItem',
+            label: t('menu.paragraph.diagramMermaidEr'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'mermaid-er')
+            }
+          },
+          { type: 'separator' },
+          {
+            id: 'diagramFlowchartMenuItem',
+            label: t('menu.paragraph.diagramFlowchart'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'flowchart')
+            }
+          },
+          {
+            id: 'diagramSequenceMenuItem',
+            label: t('menu.paragraph.diagramSequence'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'sequence')
+            }
+          },
+          {
+            id: 'diagramPlantumlMenuItem',
+            label: t('menu.paragraph.diagramPlantuml'),
+            click(_menuItem, focusedWindow) {
+              actions.diagram(focusedWindow as BrowserWindow | undefined, 'plantuml')
+            }
+          }
+        ]
+      },
+      {
         id: 'quoteBlockMenuItem',
         label: t('menu.paragraph.quoteBlock'),
         type: 'checkbox',
@@ -219,6 +296,13 @@ export default function(
         accelerator: keybindings.getAccelerator('paragraph.horizontal-line') ?? undefined,
         click(_menuItem, focusedWindow) {
           actions.horizontalLine(focusedWindow as BrowserWindow | undefined)
+        }
+      },
+      {
+        id: 'tocInsertMenuItem',
+        label: t('menu.paragraph.tableOfContents'),
+        click(_menuItem, focusedWindow) {
+          actions.tableOfContents(focusedWindow as BrowserWindow | undefined)
         }
       },
       {

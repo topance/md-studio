@@ -30,9 +30,9 @@ import {
     injectSentinels,
     injectStateSentinels,
     locateSentinelOffsets,
-    resolveSentinelCursor,
+    resolveSentinelCursorFromState,
 } from './selection/offsetCursor';
-import { createTextSelectionState } from './selection/state';
+import { contentPath, createTextSelectionState } from './selection/state';
 import { SelectionType } from './selection/types';
 import { atxHeadingBody, atxHeadingBodyRange } from './state/headings';
 import { isAnyListState, isAtxHeadingState, isCodeBlockState, isSetextHeadingState, markdownListMarker } from './state/types';
@@ -1131,19 +1131,36 @@ export class Muya {
         if (!scrollPage)
             return false;
 
+        const { anchor, focus } = indexCursor;
+        if (!anchor || !focus)
+            return false;
+
+        // Fast-path document start ({0,0} -> {0,0}): avoids serializing and
+        // re-parsing multi-megabyte Markdown just to focus the first block.
+        if (
+            anchor.line === 0 && anchor.ch === 0
+            && focus.line === 0 && focus.ch === 0
+        ) {
+            const first = scrollPage.firstContentInDescendant();
+            if (first) {
+                const path = contentPath(first);
+                return this.setSelection({
+                    kind: SelectionType.TEXT,
+                    anchor: { path, offset: 0 },
+                    focus: { path: [...path], offset: 0 },
+                });
+            }
+        }
+
         const cleanMarkdown = this.getMarkdown();
         const sentinelMarkdown = injectSentinels(cleanMarkdown, indexCursor);
         if (sentinelMarkdown == null)
             return false;
 
-        // The tree has no source-line map; a synchronous sentinel rebuild resolves it
-        // without an intermediate paint. setContent clears history, so preserve it here.
-        const savedHistory = this.getHistory();
-
-        this.editor.setContent(sentinelMarkdown);
-        const cursor = resolveSentinelCursor(this.editor.scrollPage!);
-        this.editor.setContent(cleanMarkdown);
-        this.setHistory(savedHistory);
+        // Resolve sentinel paths directly on an in-memory TState[] AST so the
+        // live DOM tree and undo history are never destroyed or rebuilt.
+        const sentinelState = this.editor.jsonState.markdownToState(sentinelMarkdown);
+        const cursor = resolveSentinelCursorFromState(sentinelState);
 
         if (!cursor)
             return false;

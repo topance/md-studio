@@ -3,7 +3,7 @@ import fsPromises from 'fs/promises'
 import { exec } from 'child_process'
 import dayjs from 'dayjs'
 import log from 'electron-log'
-import { app, BrowserWindow, clipboard, nativeTheme, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, nativeTheme, ipcMain, shell } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { isChildOfDirectory } from 'common/filesystem/paths'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
@@ -611,17 +611,20 @@ class App {
     )
     onInternalChannel('app-open-files-by-id', (windowId: number, fileList: string[]) => {
       const openFilesInNewWindow = this._accessor.preferences.getItem<boolean>('openFilesInNewWindow')
+      const normalizedFiles = fileList
+        .map((p) => normalizeMarkdownPath(p))
+        .filter((i): i is PathInfo => i !== null && !i.isDir)
+        .map((i) => i.path)
+      if (normalizedFiles.length === 0) return
+
       if (openFilesInNewWindow) {
-        this._createEditorWindow(null, fileList)
+        for (const pathname of normalizedFiles) {
+          this._createEditorWindow(null, [pathname])
+        }
       } else {
         const editor = this._windowManager.get(windowId) as EditorWindow | undefined
         if (editor) {
-          editor.openTabsFromPaths(
-            fileList
-              .map((p) => normalizeMarkdownPath(p))
-              .filter((i): i is PathInfo => i !== null && !i.isDir)
-              .map((i) => i.path)
-          )
+          editor.openTabsFromPaths(normalizedFiles)
         }
       }
     })
@@ -659,6 +662,7 @@ class App {
 
     ipcMain.on('mt::open-file-by-window-id', (_e, windowId: number, filePath: string) => {
       const resolvedPath = normalizeAndResolvePath(filePath)
+      if (!resolvedPath) return
       const openFilesInNewWindow = this._accessor.preferences.getItem<boolean>('openFilesInNewWindow')
       if (openFilesInNewWindow) {
         this._createEditorWindow(null, [resolvedPath])
@@ -722,6 +726,20 @@ class App {
     ipcMain.handle('mt::fs-trash-item', async(event, fullPath: string) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       return confirmAndTrashItem(win, fullPath)
+    })
+
+    ipcMain.handle('mt::themes::open-folder', async() => {
+      const themesDir = path.join(app.getPath('userData'), 'themes')
+      await fsPromises.mkdir(themesDir, { recursive: true })
+      await shell.openPath(themesDir)
+      return themesDir
+    })
+
+    ipcMain.handle('mt::preferences::open-config-folder', async() => {
+      const userDataDir = app.getPath('userData')
+      await fsPromises.mkdir(userDataDir, { recursive: true })
+      await shell.openPath(userDataDir)
+      return userDataDir
     })
   }
 }

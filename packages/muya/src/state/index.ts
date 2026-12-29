@@ -38,6 +38,13 @@ class JSONState {
 
     private _revision = 0;
 
+    private _markdownCache: {
+        revision: number;
+        listIndentation: unknown;
+        fancyLists: boolean | undefined;
+        markdown: string;
+    } | null = null;
+
     constructor(private _muya: Muya, stateOrMarkdown: TState[] | string) {
         this.setContent(stateOrMarkdown);
     }
@@ -137,7 +144,25 @@ class JSONState {
     }
 
     getMarkdown() {
-        return this.getMarkdownFromState(this.getState());
+        const { listIndentation, fancyLists } = this._muya.options;
+        const cached = this._markdownCache;
+        if (
+            cached
+            && cached.revision === this._revision
+            && cached.listIndentation === listIndentation
+            && cached.fancyLists === fancyLists
+        ) {
+            return cached.markdown;
+        }
+        // StateToMarkdown is read-only, so serialize `_state` directly without deep-cloning the whole AST.
+        const markdown = this.getMarkdownFromState(this._state);
+        this._markdownCache = {
+            revision: this._revision,
+            listIndentation,
+            fancyLists,
+            markdown,
+        };
+        return markdown;
     }
 
     getTOC() {

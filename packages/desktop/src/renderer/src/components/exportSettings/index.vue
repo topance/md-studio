@@ -402,6 +402,10 @@ const updateTranslations = () => {
 
 const showDialog = (type: unknown) => {
   const exportTypeValue = String(type ?? '')
+  if (exportTypeValue === 'docx' || exportTypeValue === 'png') {
+    bus.emit('export', { type: exportTypeValue })
+    return
+  }
   exportType.value = exportTypeValue
   isPrintable.value = exportTypeValue !== 'styledHtml'
   if (!isPrintable.value && activeName.value === 'header') {

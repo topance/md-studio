@@ -1,0 +1,198 @@
+:root {
+  --themeColor: #2464a5;
+  --themeColor90: rgba(36, 100, 165, 0.9);
+  --themeColor80: rgba(36, 100, 165, 0.8);
+  --themeColor70: rgba(36, 100, 165, 0.7);
+  --themeColor60: rgba(36, 100, 165, 0.6);
+  --themeColor50: rgba(36, 100, 165, 0.5);
+  --themeColor40: rgba(36, 100, 165, 0.4);
+  --themeColor30: rgba(36, 100, 165, 0.3);
+  --themeColor20: rgba(36, 100, 165, 0.16);
+  --themeColor10: rgba(36, 100, 165, 0.08);
+  --highlightThemeColor: #2464a5;
+
+  --highlightColor: rgba(255, 224, 102, 0.55);
+  --selectionColor: rgba(36, 100, 165, 0.18);
+  --editorColor: #1f0909;
+  --editorColor80: #111111;
+  --editorColor60: #3d3535;
+  --editorColor50: #665e5e;
+  --editorColor40: #857d7d;
+  --editorColor30: #b2aaa3;
+  --editorColor10: #dcd9d0;
+  --editorColor04: #ebe9e2;
+  --editorBgColor: #f3f2ee;
+  --deleteColor: #b91c1c;
+  --iconColor: #6b6660;
+  --codeBgColor: #e6e4dc;
+  --codeBlockBgColor: #eae8e0;
+  --codeBlockColor: #2b2626;
+  --footnoteBgColor: #eae8e0;
+  --inputBgColor: #faf9f6;
+  --focusColor: #2464a5;
+
+  --buttonFontColor: #1f0909;
+  --buttonBgColor: #faf9f6;
+  --buttonBorder: 1px solid #d2cfc5;
+  --buttonShadow: none;
+  --buttonFontColorHover: #111111;
+  --buttonBgColorHover: #eceae3;
+  --buttonBorderHover: 1px solid #c2beb3;
+  --buttonFontColorActive: #111111;
+  --buttonBgColorActive: #e2dfd7;
+  --buttonBorderActive: 1px solid #b5b1a5;
+  --buttonFocusBorder: 1px solid #2464a5;
+
+  --buttonPrimaryFontColor: #ffffff;
+  --buttonPrimaryBgColor: #2464a5;
+  --buttonPrimaryBorder: none;
+  --buttonPrimaryShadow: none;
+  --buttonPrimaryFontColorHover: #ffffff;
+  --buttonPrimaryBgColorHover: #1e5389;
+  --buttonPrimaryBorderHover: none;
+  --buttonPrimaryFontColorActive: #ffffff;
+  --buttonPrimaryBgColorActive: #184470;
+  --buttonPrimaryBorderActive: none;
+  --buttonPrimaryFocusBorder: none;
+  --buttonPrimaryFocusShadow: 0 0 0 2px rgba(36, 100, 165, 0.35);
+
+  --tableBorderColor: #cbc7bc;
+  --headingColor: #111111;
+  --h1Color: #111111;
+  --h2Color: #111111;
+  --h3Color: #1f0909;
+  --h4Color: #1f0909;
+  --h5Color: #3d3535;
+  --h6Color: #665e5e;
+  --blockquoteTextColor: #5c5552;
+  --blockquoteBorderColor: #bab5a8;
+  --hrColor: #c8c4b8;
+  --linkColor: #2464a5;
+  --strongColor: #111111;
+  --emColor: #1f0909;
+  --listMarkerColor: #5c5552;
+
+  --sideBarColor: #2c2826;
+  --sideBarIconColor: #6b6660;
+  --sideBarTitleColor: #111111;
+  --sideBarTextColor: #6b6660;
+  --sideBarBgColor: #eceae3;
+  --sideBarItemHoverBgColor: rgba(0, 0, 0, 0.05);
+  --itemBgColor: #dbd8cf;
+
+  --floatFontColor: #1f0909;
+  --floatBgColor: #faf9f6;
+  --floatHoverColor: rgba(0, 0, 0, 0.05);
+  --floatBorderColor: #d5d2c8;
+  --floatShadow: 0 2px 10px rgba(0, 0, 0, 0.09);
+  --maskColor: rgba(243, 242, 238, 0.85);
+  --editorAreaWidth: 780px;
+
+  --theme-color: var(--themeColor);
+  --highlight-color: var(--highlightColor);
+  --selection-color: var(--selectionColor);
+  --editor-color: var(--editorColor);
+  --editor-color-80: var(--editorColor80);
+  --editor-color-50: var(--editorColor50);
+  --editor-color-30: var(--editorColor30);
+  --editor-color-10: var(--editorColor10);
+  --editor-color-04: var(--editorColor04);
+  --editor-bg-color: var(--editorBgColor);
+  --editor-area-width: var(--editorAreaWidth);
+  --delete-color: var(--deleteColor);
+  --icon-color: var(--iconColor);
+  --code-block-bg-color: var(--codeBlockBgColor);
+  --code-block-color: var(--codeBlockColor);
+  --table-border-color: var(--tableBorderColor);
+  --input-bg-color: var(--inputBgColor);
+  --button-font-color: var(--buttonFontColor);
+  --button-bg-color: var(--buttonBgColor);
+  --button-border: var(--buttonBorder);
+  --button-bg-color-hover: var(--buttonBgColorHover);
+  --button-border-hover: var(--buttonBorderHover);
+  --button-bg-color-active: var(--buttonBgColorActive);
+  --button-border-active: var(--buttonBorderActive);
+  --button-border-focus: var(--button-border);
+  --float-bg-color: var(--floatBgColor);
+  --float-hover-color: var(--floatHoverColor);
+  --float-border-color: var(--floatBorderColor);
+  --float-shadow: var(--floatShadow);
+  --link-color: var(--linkColor);
+  --h1-color: var(--h1Color);
+  --h2-color: var(--h2Color);
+  --h3-color: var(--h3Color);
+  --h4-color: var(--h4Color);
+  --h5-color: var(--h5Color);
+  --h6-color: var(--h6Color);
+  --blockquote-text-color: var(--blockquoteTextColor);
+  --blockquote-border-color: var(--blockquoteBorderColor);
+  --strong-color: var(--strongColor);
+  --em-color: var(--emColor);
+  --list-marker-color: var(--listMarkerColor);
+  --hr-color: var(--hrColor);
+}
+
+.mu-editor {
+  font-family: 'PT Serif', Georgia, 'Times New Roman', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  color: #1f0909;
+  line-height: 1.7;
+}
+
+.mu-container {
+  max-width: var(--editor-area-width, 780px);
+  padding: 28px 36px 120px 56px;
+}
+
+.mu-container h1 {
+  font-size: 2.1em;
+  font-weight: 400;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #d5d2c8;
+}
+
+.mu-container h2 {
+  font-size: 1.6em;
+  font-weight: 400;
+  margin-top: 1.4rem;
+}
+
+.mu-container blockquote {
+  padding: 0 18px;
+  font-style: italic;
+  color: #5c5552;
+}
+
+.mu-container blockquote::before {
+  left: 0;
+  width: 3px;
+  background: #bab5a8;
+}
+
+.mu-thematic-break:not(.mu-active, :has(> .mu-thematic-break-content :is(.mu-highlight, .mu-selection)))::before {
+  height: 1px;
+  background: #c8c4b8;
+  border: none !important;
+}
+
+code.mu-inline-rule {
+  background-color: #e6e4dc;
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-size: 0.86em;
+}
+
+.mu-code-block,
+.mu-frontmatter {
+  background-color: #eae8e0 !important;
+  border: 1px solid #d5d2c8 !important;
+  border-radius: 2px;
+}
+
+.mu-table-inner tr:nth-child(2n) {
+  background-color: #eceae3;
+}
+
+.side-bar {
+  background: #eceae3 !important;
+  border-right: 1px solid #d8d5cb !important;
+}

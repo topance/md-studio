@@ -150,12 +150,13 @@ onMounted(() => {
 <style scoped>
 .side-bar-folder {
   & > .folder-name {
-    cursor: default;
+    cursor: pointer;
     user-select: none;
     display: flex;
     align-items: center;
-    height: 30px;
-    padding-right: 15px;
+    height: 27px;
+    font-size: 13px;
+    padding-right: 12px;
     & > .icon-arrow {
       flex-shrink: 0;
       color: var(--sideBarIconColor);

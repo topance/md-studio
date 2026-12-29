@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="showTitleBar">
     <div
       class="title-bar-editor-bg"
       :class="{ 'tabs-visible': showTabBar }"
@@ -214,14 +214,18 @@ const showCustomTitleBar = computed(() => {
   return titleBarStyle.value === 'custom' && !isOsx
 })
 
+const showTitleBar = computed(() => {
+  return titleBarStyle.value !== 'native' || isOsx
+})
+
 const maximizeLabel = computed(() =>
   isMaximized.value ? t('titleBar.restore') : t('titleBar.maximize')
 )
 
 watch(
-  () => [props.filename, props.project?.name] as const,
-  ([filename, projectName]) => {
-    document.title = buildWindowTitle(filename, projectName ?? '', isOsx)
+  () => [props.filename, props.project?.name, props.isSaved] as const,
+  ([filename, projectName, isSaved]) => {
+    document.title = buildWindowTitle(filename, projectName ?? '', isOsx, isSaved !== false)
   },
   { immediate: true }
 )

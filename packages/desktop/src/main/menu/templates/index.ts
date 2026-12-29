@@ -33,9 +33,9 @@ export default function(
     edit(keybindings),
     paragraph(keybindings, preferences),
     format(keybindings),
-    window(keybindings),
-    theme(preferences),
     view(keybindings),
+    theme(preferences),
+    window(keybindings),
     help()
   ]
 }

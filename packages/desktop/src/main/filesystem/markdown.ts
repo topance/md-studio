@@ -3,11 +3,11 @@ import { lstatSync, statSync } from 'fs'
 import path from 'path'
 import log from 'electron-log'
 import iconv from 'iconv-lite'
-import { LINE_ENDING_REG, LF_LINE_ENDING_REG, CRLF_LINE_ENDING_REG } from '../config'
+import { LINE_ENDING_REG } from '../config'
 import { isDirectory2 } from 'common/filesystem'
 import { hasMarkdownExtension, isMarkdownFile } from 'common/filesystem/paths'
 import { normalizeAndResolvePath, writeFile } from '../filesystem'
-import { guessEncoding } from './encoding'
+import { detectEncodingAndDecodeUtf8 } from './encoding'
 import { getEncodingName, type Encoding } from 'common/encoding'
 import type { LineEnding } from '@shared/types/files'
 import type { DiskBaseline } from '@shared/types/files'
@@ -45,7 +45,43 @@ const getLineEnding = (lineEnding: LineEnding): string => {
 }
 
 const convertLineEndings = (text: string, lineEnding: LineEnding): string => {
+  if (lineEnding === 'lf') {
+    return text.includes('\r\n') ? text.replace(/\r\n/g, '\n') : text
+  }
   return text.replace(LINE_ENDING_REG, getLineEnding(lineEnding))
+}
+
+const detectLineEndings = (text: string): { isLf: boolean; isCrlf: boolean } => {
+  let isLf = false
+  let isCrlf = false
+  let idx = text.indexOf('\n')
+  while (idx !== -1) {
+    if (idx > 0 && text.charCodeAt(idx - 1) === 13) {
+      isCrlf = true
+    } else {
+      isLf = true
+    }
+    if (isLf && isCrlf) break
+    idx = text.indexOf('\n', idx + 1)
+  }
+  return { isLf, isCrlf }
+}
+
+const hasLoneSurrogate = (text: string): boolean => {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i)
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(i + 1)
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        i++
+      } else {
+        return true
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true
+    }
+  }
+  return false
 }
 
 // These examples only explain a failed full-document check. Limiting them
@@ -143,10 +179,15 @@ export const writeMarkdownFile = (
     content = convertLineEndings(content, lineEnding)
   }
 
-  const buffer = iconv.encode(content, encoding, { addBOM: isBom })
+  const isUtf8 = encoding.toLowerCase().replace(/[-_]/g, '') === 'utf8'
+  const buffer = isUtf8
+    ? (isBom ? Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(content, 'utf8')]) : Buffer.from(content, 'utf8'))
+    : iconv.encode(content, encoding, { addBOM: isBom })
   // iconv substitutes unrepresentable characters silently (#5614). Only strip
   // a BOM we requested so a leading U+FEFF in the document remains significant.
-  if (iconv.decode(buffer, encoding, { stripBOM: !!isBom }) !== content) {
+  // Valid UTF-8 without lone surrogates is lossless by definition, so skip full-buffer round-trip decoding.
+  const needsRoundTripCheck = !isUtf8 || hasLoneSurrogate(content)
+  if (needsRoundTripCheck && iconv.decode(buffer, encoding, { stripBOM: !!isBom }) !== content) {
     const sample = getUnrepresentableCharacterSample(content, encoding)
     const examples = sample.length
       ? ` (${sample.map(character => JSON.stringify(character)).join(', ')})`
@@ -171,19 +212,21 @@ export const loadMarkdownFile = async(
   // TODO: Use streams to not buffer the file multiple times and only guess
   //       encoding on the first 256/512 bytes.
 
-  const buffer = await fsPromises.readFile(path.resolve(pathname))
-  const diskStat = await fsPromises.stat(path.resolve(pathname))
+  const resolvedPathname = path.resolve(pathname)
+  const [buffer, diskStat] = await Promise.all([
+    fsPromises.readFile(resolvedPathname),
+    fsPromises.stat(resolvedPathname)
+  ])
 
-  const encoding = guessEncoding(buffer, autoGuessEncoding)
+  const { encoding, decodedText } = detectEncodingAndDecodeUtf8(buffer, autoGuessEncoding)
   const supported = iconv.encodingExists(encoding.encoding)
   if (!supported) {
     throw new Error(`"${encoding.encoding}" encoding is not supported.`)
   }
 
-  let markdown = iconv.decode(buffer, encoding.encoding)
+  let markdown = decodedText !== undefined ? decodedText : iconv.decode(buffer, encoding.encoding)
 
-  const isLf = LF_LINE_ENDING_REG.test(markdown)
-  const isCrlf = CRLF_LINE_ENDING_REG.test(markdown)
+  const { isLf, isCrlf } = detectLineEndings(markdown)
   const isMixedLineEndings = isLf && isCrlf
   const isUnknownEnding = !isLf && !isCrlf
   let lineEnding: LineEnding = preferredEol
@@ -196,7 +239,9 @@ export const loadMarkdownFile = async(
   let adjustLineEndingOnSave = false
 
   if (isMixedLineEndings || isUnknownEnding || lineEnding !== 'lf') {
-    markdown = convertLineEndings(markdown, 'lf')
+    if (isCrlf) {
+      markdown = convertLineEndings(markdown, 'lf')
+    }
     // MarkText always uses LF internally. If the user did not request LF line
     // endings, we need to adjust on save.
     adjustLineEndingOnSave = !autoNormalizeLineEndings && lineEnding !== 'lf'

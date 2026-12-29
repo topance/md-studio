@@ -4,7 +4,69 @@
     class="tree-view"
   >
     <div
-      v-if="openedFilesInSidebar"
+      v-if="roots.length"
+      class="typora-file-toolbar"
+    >
+      <div class="file-filter-box input-focus-border">
+        <input
+          v-model="fileFilter"
+          type="text"
+          class="file-filter-input"
+          :placeholder="t('search.searchPlaceholder')"
+          @keydown.esc.stop="fileFilter = ''"
+        >
+        <button
+          v-if="fileFilter"
+          type="button"
+          class="plain-button filter-clear-btn"
+          aria-label="Clear filter"
+          @click="fileFilter = ''"
+        >
+          ×
+        </button>
+      </div>
+      <icon-tooltip :content="sortTooltip">
+        <button
+          type="button"
+          class="plain-button toolbar-icon-btn"
+          :aria-label="sortTooltip"
+          @click="cycleFileSort"
+        >
+          <Sort aria-hidden="true" />
+        </button>
+      </icon-tooltip>
+      <icon-tooltip :content="t('sideBar.tree.createFile')">
+        <button
+          type="button"
+          class="plain-button toolbar-icon-btn"
+          :aria-label="t('sideBar.tree.createFile')"
+          @click="createFileInFirstRoot"
+        >
+          <DocumentAdd aria-hidden="true" />
+        </button>
+      </icon-tooltip>
+    </div>
+
+    <div
+      v-if="fileFilter.trim() && roots.length"
+      class="filtered-files-list"
+    >
+      <file
+        v-for="item of filteredFiles"
+        :key="item.id"
+        :file="item"
+        :depth="0"
+      />
+      <div
+        v-if="filteredFiles.length === 0"
+        class="filter-empty"
+      >
+        {{ t('sideBar.search.noResultsFound') }}
+      </div>
+    </div>
+
+    <div
+      v-if="openedFilesInSidebar && !fileFilter.trim()"
       class="opened-files"
     >
       <div class="title">
@@ -88,6 +150,7 @@
     </div>
 
     <div
+      v-show="!fileFilter.trim()"
       ref="treeWrapper"
       class="project-trees tree-wrapper"
       :aria-busy="movingTreeItem"
@@ -194,14 +257,13 @@
         class="open-project"
       >
         <div class="centered-group">
-          <el-button
-            text
-            bg
-            type="primary"
+          <button
+            type="button"
+            class="typora-open-folder-btn"
             @click="projectStore.ASK_FOR_OPEN_PROJECT()"
           >
             {{ t('sideBar.tree.openFolder') }}
-          </el-button>
+          </button>
         </div>
       </div>
     </div>
@@ -226,7 +288,7 @@ import bus from '../../bus'
 import { showRootContextMenu } from '../../contextMenu/sideBar'
 import type { RootView } from '@/store/project'
 import { useI18n } from 'vue-i18n'
-import { ArrowRight } from '@element-plus/icons-vue'
+import { ArrowRight, Sort, DocumentAdd } from '@element-plus/icons-vue'
 import { PATH_SEPARATOR } from '@/config'
 import { isMac } from '@/util'
 import { computeRevealScrollTop } from '@/util/revealTreeRow'
@@ -239,7 +301,7 @@ import {
 } from './trashKey'
 import { shouldRenameSelection } from './renameKey'
 import { TREE_ROW_REGISTRY_KEY, toRowKey, type TreeRowRegistry } from './rowRegistry'
-import type { TabDescriptor } from './types'
+import type { TabDescriptor, TreeFileNode, TreeFolderNode } from './types'
 
 const { t } = useI18n()
 
@@ -249,6 +311,7 @@ const depth = 0
 
 const input = ref<HTMLInputElement | null>(null)
 const treeWrapper = ref<HTMLDivElement | null>(null)
+const fileFilter = ref('')
 
 const rootRows = new Map<string, HTMLElement>()
 const rowRegistry: TreeRowRegistry = new Map()
@@ -268,7 +331,53 @@ const { clipboard } = storeToRefs(projectStore)
 const { activeItem } = storeToRefs(projectStore)
 const { renameCache } = storeToRefs(projectStore)
 const { nameInputValue } = storeToRefs(projectStore)
-const { openedFilesInSidebar } = storeToRefs(preferencesStore)
+const { openedFilesInSidebar, fileSortBy, fileSortOrder } = storeToRefs(preferencesStore)
+
+const filteredFiles = computed<TreeFileNode[]>(() => {
+  const q = fileFilter.value.trim().toLowerCase()
+  if (!q) return []
+  const matches: TreeFileNode[] = []
+  const walk = (folder: TreeFolderNode): void => {
+    for (const f of folder.files ?? []) {
+      if (f.name.toLowerCase().includes(q)) matches.push(f)
+    }
+    for (const sub of folder.folders ?? []) {
+      walk(sub)
+    }
+  }
+  for (const root of roots.value) {
+    walk(root.tree)
+  }
+  return matches
+})
+
+const sortTooltip = computed(() => {
+  const field = fileSortBy.value === 'title' ? 'A-Z' : 'Time'
+  const dir = fileSortOrder.value === 'asc' ? '↑' : '↓'
+  return `${field} ${dir}`
+})
+
+const cycleFileSort = (): void => {
+  const currentBy = fileSortBy.value
+  const currentOrder = fileSortOrder.value
+  if (currentBy === 'title' && currentOrder === 'asc') {
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortOrder', value: 'desc' })
+  } else if (currentBy === 'title') {
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortBy', value: 'modified' })
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortOrder', value: 'desc' })
+  } else if (currentOrder === 'desc') {
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortOrder', value: 'asc' })
+  } else {
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortBy', value: 'title' })
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'fileSortOrder', value: 'asc' })
+  }
+}
+
+const createFileInFirstRoot = (): void => {
+  fileFilter.value = ''
+  const first = roots.value[0]
+  if (first) createFile(first)
+}
 
 // The create cache is empty when no input is shown.
 const createCacheDirname = computed<string | undefined>(() => {
@@ -626,11 +735,88 @@ onUnmounted(() => {
   transform: translateX(-50px);
 }
 .tree-view {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--sideBarColor);
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+.typora-file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--itemBgColor);
+}
+
+.file-filter-box {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--floatBorderColor);
+  background: var(--editorBgColor);
+  box-sizing: border-box;
+}
+
+.file-filter-input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--sideBarColor);
+  font-size: 12px;
+}
+
+.filter-clear-btn {
+  width: 16px;
+  height: 16px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--sideBarTextColor);
+}
+
+.filter-clear-btn:hover {
+  color: var(--sideBarTitleColor);
+}
+
+.toolbar-icon-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  color: var(--sideBarIconColor);
+}
+
+.toolbar-icon-btn:hover {
+  background: var(--sideBarItemHoverBgColor);
+  color: var(--sideBarTitleColor);
+}
+
+.toolbar-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.filtered-files-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.filter-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--sideBarTextColor);
 }
 
 .icon-arrow {
@@ -850,6 +1036,22 @@ onUnmounted(() => {
   text-align: center;
   margin-top: 15px;
   text-decoration: none;
+}
+.typora-open-folder-btn {
+  appearance: none;
+  padding: 5px 16px;
+  border: 1px solid var(--editorColor10);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--sideBarColor);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.typora-open-folder-btn:hover {
+  background: var(--sideBarItemHoverBgColor);
+  border-color: var(--editorColor30);
 }
 .bold {
   font-weight: 600;

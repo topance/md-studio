@@ -1,0 +1,364 @@
+:root {
+  --themeColor: #4183c4;
+  --themeColor90: rgba(65, 131, 196, 0.9);
+  --themeColor80: rgba(65, 131, 196, 0.8);
+  --themeColor70: rgba(65, 131, 196, 0.7);
+  --themeColor60: rgba(65, 131, 196, 0.6);
+  --themeColor50: rgba(65, 131, 196, 0.5);
+  --themeColor40: rgba(65, 131, 196, 0.4);
+  --themeColor30: rgba(65, 131, 196, 0.3);
+  --themeColor20: rgba(65, 131, 196, 0.16);
+  --themeColor10: rgba(65, 131, 196, 0.08);
+  --highlightThemeColor: #4183c4;
+
+  --highlightColor: rgba(255, 236, 130, 0.65);
+  --selectionColor: rgba(65, 131, 196, 0.22);
+  --editorColor: #333333;
+  --editorColor80: #222222;
+  --editorColor60: #555555;
+  --editorColor50: #777777;
+  --editorColor40: #999999;
+  --editorColor30: #b0b0b0;
+  --editorColor10: #e7eaed;
+  --editorColor04: #f8f8f8;
+  --editorBgColor: #ffffff;
+  --deleteColor: #d73a49;
+  --iconColor: #6a737d;
+  --codeBgColor: #f3f4f4;
+  --codeBlockBgColor: #f8f8f8;
+  --codeBlockColor: #333333;
+  --footnoteBgColor: #f8f8f8;
+  --inputBgColor: #ffffff;
+  --focusColor: #4183c4;
+
+  --buttonFontColor: #333333;
+  --buttonBgColor: #ffffff;
+  --buttonBorder: 1px solid #d1d5da;
+  --buttonShadow: none;
+  --buttonFontColorHover: #24292e;
+  --buttonBgColorHover: #f3f4f6;
+  --buttonBorderHover: 1px solid #c6cbd1;
+  --buttonFontColorActive: #24292e;
+  --buttonBgColorActive: #edeff2;
+  --buttonBorderActive: 1px solid #b8bec5;
+  --buttonFocusBorder: 1px solid #4183c4;
+
+  --buttonPrimaryFontColor: #ffffff;
+  --buttonPrimaryBgColor: #4183c4;
+  --buttonPrimaryBorder: none;
+  --buttonPrimaryShadow: none;
+  --buttonPrimaryFontColorHover: #ffffff;
+  --buttonPrimaryBgColorHover: #3572b0;
+  --buttonPrimaryBorderHover: none;
+  --buttonPrimaryFontColorActive: #ffffff;
+  --buttonPrimaryBgColorActive: #2c6298;
+  --buttonPrimaryBorderActive: none;
+  --buttonPrimaryFocusBorder: none;
+  --buttonPrimaryFocusShadow: 0 0 0 2px rgba(65, 131, 196, 0.35);
+
+  --tableBorderColor: #dfe2e5;
+  --headingColor: #333333;
+  --h1Color: #333333;
+  --h2Color: #333333;
+  --h3Color: #333333;
+  --h4Color: #333333;
+  --h5Color: #333333;
+  --h6Color: #777777;
+  --blockquoteTextColor: #777777;
+  --blockquoteBorderColor: #dfe2e5;
+  --hrColor: #e7e7e7;
+  --linkColor: #4183c4;
+  --strongColor: #333333;
+  --emColor: #333333;
+  --listMarkerColor: #555555;
+
+  --sideBarColor: #444444;
+  --sideBarIconColor: #777777;
+  --sideBarTitleColor: #333333;
+  --sideBarTextColor: #888888;
+  --sideBarBgColor: #fafafa;
+  --sideBarItemHoverBgColor: rgba(0, 0, 0, 0.045);
+  --itemBgColor: #efefef;
+
+  --floatFontColor: #333333;
+  --floatBgColor: #ffffff;
+  --floatHoverColor: rgba(0, 0, 0, 0.05);
+  --floatBorderColor: #e1e4e8;
+  --floatShadow: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --maskColor: rgba(255, 255, 255, 0.78);
+  --editorAreaWidth: 860px;
+
+  --theme-color: var(--themeColor);
+  --highlight-color: var(--highlightColor);
+  --selection-color: var(--selectionColor);
+  --editor-color: var(--editorColor);
+  --editor-color-80: var(--editorColor80);
+  --editor-color-50: var(--editorColor50);
+  --editor-color-30: var(--editorColor30);
+  --editor-color-10: var(--editorColor10);
+  --editor-color-04: var(--editorColor04);
+  --editor-bg-color: var(--editorBgColor);
+  --editor-area-width: var(--editorAreaWidth);
+  --delete-color: var(--deleteColor);
+  --icon-color: var(--iconColor);
+  --code-block-bg-color: var(--codeBlockBgColor);
+  --code-block-color: var(--codeBlockColor);
+  --table-border-color: var(--tableBorderColor);
+  --input-bg-color: var(--inputBgColor);
+  --button-font-color: var(--buttonFontColor);
+  --button-bg-color: var(--buttonBgColor);
+  --button-border: var(--buttonBorder);
+  --button-bg-color-hover: var(--buttonBgColorHover);
+  --button-border-hover: var(--buttonBorderHover);
+  --button-bg-color-active: var(--buttonBgColorActive);
+  --button-border-active: var(--buttonBorderActive);
+  --button-border-focus: var(--button-border);
+  --float-bg-color: var(--floatBgColor);
+  --float-hover-color: var(--floatHoverColor);
+  --float-border-color: var(--floatBorderColor);
+  --float-shadow: var(--floatShadow);
+  --link-color: var(--linkColor);
+  --h1-color: var(--h1Color);
+  --h2-color: var(--h2Color);
+  --h3-color: var(--h3Color);
+  --h4-color: var(--h4Color);
+  --h5-color: var(--h5Color);
+  --h6-color: var(--h6Color);
+  --blockquote-text-color: var(--blockquoteTextColor);
+  --blockquote-border-color: var(--blockquoteBorderColor);
+  --strong-color: var(--strongColor);
+  --em-color: var(--emColor);
+  --list-marker-color: var(--listMarkerColor);
+  --hr-color: var(--hrColor);
+}
+
+/* Typora GitHub Classic Typography (1:1 calibrated) */
+.mu-editor {
+  font-family: 'Open Sans', 'Clear Sans', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #333333;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mu-container {
+  max-width: var(--editor-area-width, 860px);
+  padding: 20px 32px 100px 44px;
+}
+
+.mu-container h1,
+.mu-container h2,
+.mu-container h3,
+.mu-container h4,
+.mu-container h5,
+.mu-container h6 {
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 1.15rem;
+  margin-bottom: 0.75rem;
+  color: #333333;
+}
+
+.mu-container h1 {
+  font-size: 2.0em;
+  line-height: 1.25;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.mu-container h2 {
+  font-size: 1.55em;
+  line-height: 1.28;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.mu-container h3 {
+  font-size: 1.25em;
+  line-height: 1.4;
+}
+
+.mu-container h4 {
+  font-size: 1.05em;
+  line-height: 1.4;
+}
+
+.mu-container h5 {
+  font-size: 1em;
+}
+
+.mu-container h6 {
+  font-size: 1em;
+  color: #777777;
+}
+
+.mu-container p {
+  margin: 0.75em 0;
+}
+
+.mu-container a.mu-inline-rule,
+.mu-container span.mu-inline-rule.mu-link {
+  color: #4183c4;
+  text-decoration: none;
+}
+
+.mu-container a.mu-inline-rule:hover {
+  text-decoration: underline;
+}
+
+/* Typora GitHub Blockquote */
+.mu-container blockquote {
+  padding: 0 15px 0 18px;
+  color: #777777;
+  margin: 0.8em 0;
+}
+
+.mu-container blockquote::before {
+  left: 0;
+  width: 4px;
+  background: #dfe2e5;
+  border-radius: 1px;
+}
+
+/* Typora GitHub Solid Horizontal Rule */
+.mu-thematic-break:not(.mu-active, :has(> .mu-thematic-break-content :is(.mu-highlight, .mu-selection)))::before {
+  height: 2px;
+  background: #e7e7e7;
+  border: none !important;
+}
+
+/* Typora GitHub Inline Code (clean #f3f4f4 pill, no heavy border) */
+code.mu-inline-rule {
+  background-color: #f3f4f4;
+  border: none;
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-size: 0.88em;
+  color: #333333;
+  font-family: Consolas, 'DejaVu Sans Mono', 'Source Code Pro', monospace;
+}
+
+/* Typora GitHub Fenced Code Block */
+.mu-code-block,
+.mu-frontmatter {
+  background-color: #f8f8f8 !important;
+  border: 1px solid #e7eaed !important;
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  line-height: 1.55;
+  font-size: 0.9em;
+}
+
+.mu-code-block code,
+.mu-code-block pre {
+  color: #333333;
+  font-family: Consolas, 'DejaVu Sans Mono', 'Source Code Pro', monospace;
+}
+
+/* Typora GitHub / CodeMirror Classic Light Syntax Palette */
+.mu-code-block .token.property,
+.mu-code-block .token.string,
+.mu-code-block .token.char,
+.mu-code-block .token.attr-value,
+.mu-code-block .token.regex {
+  color: #aa1111 !important;
+}
+
+.mu-code-block .token.number {
+  color: #116644 !important;
+}
+
+.mu-code-block .token.boolean,
+.mu-code-block .token.constant,
+.mu-code-block .token.symbol {
+  color: #221199 !important;
+}
+
+.mu-code-block .token.keyword,
+.mu-code-block .token.atrule,
+.mu-code-block .token.tag {
+  color: #770088 !important;
+}
+
+.mu-code-block .token.function,
+.mu-code-block .token.class-name,
+.mu-code-block .token.builtin {
+  color: #0055aa !important;
+}
+
+.mu-code-block .token.comment,
+.mu-code-block .token.prolog,
+.mu-code-block .token.doctype,
+.mu-code-block .token.cdata {
+  color: #aa5500 !important;
+  font-style: normal;
+}
+
+.mu-code-block .token.punctuation,
+.mu-code-block .token.operator {
+  color: #333333 !important;
+}
+
+/* Typora GitHub Tables with Soft Zebra Striping */
+.mu-table-inner {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.mu-table-inner tr {
+  background-color: #ffffff;
+}
+
+.mu-table-inner tr:nth-child(2n) {
+  background-color: #f8f8f8;
+}
+
+.mu-table-inner tr th {
+  font-weight: 700;
+  color: #333333;
+  background-color: #ffffff;
+}
+
+.mu-table-inner tr th,
+.mu-table-inner tr td {
+  padding: 6px 13px;
+}
+
+.mu-table-inner tr th::before,
+.mu-table-inner tr td::before {
+  border-color: #dfe2e5;
+}
+
+/* Typora Crisp Square Task Checkboxes */
+li.mu-task-list-item > input[type='checkbox']::before,
+li.mu-task-list-item > span.mu-task-list-checkbox::before {
+  width: 15px;
+  height: 15px;
+  top: 0;
+  left: 0;
+  border-radius: 3px;
+  border: 1.5px solid #c5cbd3;
+  background-color: #ffffff;
+}
+
+li.mu-task-list-item > input.mu-checkbox-checked::before,
+li.mu-task-list-item > span.mu-checkbox-checked::before {
+  border-color: #4183c4;
+  background-color: #4183c4;
+  box-shadow: none;
+}
+
+li.mu-task-list-item > input::after,
+li.mu-task-list-item > span.mu-task-list-checkbox::after {
+  top: 2px;
+  left: 4px;
+  width: 7px;
+  height: 4px;
+  border-color: #ffffff;
+}
+
+.side-bar {
+  background: #fafafa !important;
+  border-right: 1px solid #eeeeee !important;
+}

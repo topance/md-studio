@@ -13,6 +13,8 @@ const idIterator = uniqueIdGenerator();
 class EventCenter {
     public events: IEvent[] = [];
     public listeners: IListeners = {};
+    private _eventById = new Map<string, IEvent>();
+    private _eventsByTarget = new WeakMap<EventTarget, Map<string, IEvent[]>>();
 
     private get _eventId() {
         return `${PREFIX}${idIterator.next().value}`;
@@ -33,13 +35,26 @@ class EventCenter {
 
         const eventId = this._eventId;
         target.addEventListener(event, listener, capture);
-        this.events.push({
+        const record: IEvent = {
             eventId,
             target,
             event,
             listener,
             capture,
-        });
+        };
+        this.events.push(record);
+        this._eventById.set(eventId, record);
+        let byEvent = this._eventsByTarget.get(target);
+        if (!byEvent) {
+            byEvent = new Map();
+            this._eventsByTarget.set(target, byEvent);
+        }
+        let list = byEvent.get(event);
+        if (!list) {
+            list = [];
+            byEvent.set(event, list);
+        }
+        list.push(record);
 
         return eventId;
     }
@@ -52,12 +67,23 @@ class EventCenter {
         if (!eventId)
             return false;
 
-        const removeEvent = this.events.find(e => e.eventId === eventId);
+        const removeEvent = this._eventById.get(eventId);
         if (removeEvent) {
             const { target, event, listener, capture } = removeEvent;
             target.removeEventListener(event, listener, capture);
-            const index = this.events.findIndex(e => e.eventId === eventId);
-            this.events.splice(index, 1);
+            this._eventById.delete(eventId);
+            const byEvent = this._eventsByTarget.get(target);
+            const list = byEvent?.get(event);
+            if (list) {
+                const idx = list.indexOf(removeEvent);
+                if (idx !== -1)
+                    list.splice(idx, 1);
+                if (list.length === 0)
+                    byEvent!.delete(event);
+            }
+            const index = this.events.indexOf(removeEvent);
+            if (index !== -1)
+                this.events.splice(index, 1);
         }
     }
 
@@ -71,6 +97,8 @@ class EventCenter {
         }
 
         this.events = [];
+        this._eventById.clear();
+        this._eventsByTarget = new WeakMap();
     }
 
     /**
@@ -146,17 +174,14 @@ class EventCenter {
         cListener: EventListenerOrEventListenerObject,
         cCapture?: boolean | AddEventListenerOptions,
     ) {
-        for (const { target, event, listener, capture } of this.events) {
-            if (
-                target === cTarget
-                && event === cEvent
-                && listener === cListener
-                && capture === cCapture
-            ) {
+        const list = this._eventsByTarget.get(cTarget)?.get(cEvent);
+        if (!list)
+            return false;
+        for (let i = 0; i < list.length; i++) {
+            const entry = list[i]!;
+            if (entry.listener === cListener && entry.capture === cCapture)
                 return true;
-            }
         }
-
         return false;
     }
 }

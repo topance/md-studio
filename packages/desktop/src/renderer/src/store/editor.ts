@@ -139,6 +139,13 @@ export interface EditorState {
 }
 
 const autoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
+let lastSentMenuStateKey = ''
+let lastSentFormatStateKey = ''
+
+const resetMenuIpcCache = (): void => {
+  lastSentMenuStateKey = ''
+  lastSentFormatStateKey = ''
+}
 
 interface OpenIntent {
   focus: boolean
@@ -671,6 +678,7 @@ export const useEditorStore = defineStore('editor', {
         applyReadOnly(currentFile.readOnly)
         this.selectionWordCount = null
         didUpdateCurrentFile = true
+        resetMenuIpcCache()
         // Slugs belong to the old document; the next selection-change re-seeds.
         this.activeHeadingSlug = null
 
@@ -798,6 +806,7 @@ export const useEditorStore = defineStore('editor', {
           this.tabs[index] ?? this.tabs[index - 1] ?? this.tabs[0] ?? null
         this.currentFile = fileState
         this.selectionWordCount = null
+        resetMenuIpcCache()
         if (fileState && typeof fileState.markdown === 'string') {
           const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } =
             fileState
@@ -1184,7 +1193,7 @@ export const useEditorStore = defineStore('editor', {
       autoSaveTimers.set(id, timer)
     },
 
-    SELECTION_CHANGE(changes: SelectionChange): void {
+    SELECTION_CHANGE(changes: SelectionChange, force = false): void {
       const { start, end } = changes
       if (this.currentFile && start.key === end.key && start.block?.text) {
         const value = start.block.text.substring(start.offset, end.offset)
@@ -1193,11 +1202,16 @@ export const useEditorStore = defineStore('editor', {
         this.currentFile.searchMatches.selectedText = ''
       }
 
+      const menuState = createApplicationMenuState(changes)
+      const serialized = JSON.stringify(menuState)
+      if (!force && serialized === lastSentMenuStateKey) return
+      lastSentMenuStateKey = serialized
+
       const { windowId } = window.marktext?.env ?? { windowId: -1 }
       window.electron.ipcRenderer.send(
         'mt::editor-selection-changed',
         windowId,
-        createApplicationMenuState(changes)
+        menuState
       )
     },
 
@@ -1216,12 +1230,17 @@ export const useEditorStore = defineStore('editor', {
       if (tab) tab.cursor = cursor
     },
 
-    SELECTION_FORMATS(formats: SelectionFormat[]): void {
+    SELECTION_FORMATS(formats: SelectionFormat[], force = false): void {
+      const formatState = createSelectionFormatState(formats)
+      const serialized = JSON.stringify(formatState)
+      if (!force && serialized === lastSentFormatStateKey) return
+      lastSentFormatStateKey = serialized
+
       const { windowId } = window.marktext?.env ?? { windowId: -1 }
       window.electron.ipcRenderer.send(
         'mt::update-format-menu',
         windowId,
-        createSelectionFormatState(formats)
+        formatState
       )
     },
 

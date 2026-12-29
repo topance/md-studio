@@ -6,11 +6,13 @@ const APP_NAME = 'MarkText'
 export function buildWindowTitle(
   filename: string | undefined,
   projectName: string,
-  isOsx: boolean
+  isOsx: boolean,
+  isSaved = true
 ): string {
+  const dirtyPrefix = !isSaved && filename ? '• ' : ''
   let title: string
   if (filename) {
-    title = projectName ? `${filename} - ${projectName}` : filename
+    title = projectName ? `${dirtyPrefix}${filename} - ${projectName}` : `${dirtyPrefix}${filename}`
   } else {
     title = projectName
   }

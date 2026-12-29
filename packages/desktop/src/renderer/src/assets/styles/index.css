@@ -103,20 +103,25 @@
 
 ::-webkit-scrollbar,
 ::-webkit-scrollbar-corner {
-  background: var(--floatHoverColor);
+  background: transparent;
 }
 
 ::-webkit-scrollbar:vertical {
-  width: 12px;
+  width: 7px;
+}
+
+::-webkit-scrollbar:horizontal {
+  height: 7px;
 }
 
 .document-body .editor-component::-webkit-scrollbar:vertical,
 .document-body .source-code::-webkit-scrollbar:vertical {
-  width: 8px;
+  width: 7px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--editorColor30);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -454,4 +459,72 @@ button.button-primary:not(.custom):focus,
 
 .el-tabs__active-bar {
   background-color: var(--themeColor);
+}
+
+/* Typora-style clean code blocks: hide MarkText's "fenced"/"indented" watermark
+   and style the language selector cleanly. */
+.mu-fenced-code.mu-active .mu-code::after,
+.mu-indented-code.mu-active .mu-code::after {
+  content: none !important;
+  display: none !important;
+}
+
+.mu-code-block.mu-active .mu-language-input {
+  position: absolute;
+  top: auto !important;
+  bottom: 6px !important;
+  left: auto !important;
+  right: 10px !important;
+  background: var(--floatBgColor);
+  border: 1px solid var(--floatBorderColor);
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--editorColor60);
+  min-width: 96px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  z-index: 5;
+}
+
+/* 1:1 Typora Clean Writing Canvas & Floating Toolbars */
+.mu-front-button {
+  display: none !important;
+}
+
+.mu-float-wrapper {
+  border-radius: 5px !important;
+  border: 1px solid var(--floatBorderColor) !important;
+  background: var(--floatBgColor) !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+.mu-format-picker li.item,
+.mu-image-toolbar li.item,
+.mu-preview-tools li.item {
+  border-radius: 3px;
+}
+
+.mu-container .mu-atx-heading.mu-active > .mu-header-tight-space,
+.mu-container .mu-heading-content .mu-gray {
+  color: var(--editorColor30) !important;
+  font-weight: 400;
+}
+
+.mu-blur {
+  opacity: 0.25 !important;
+  transition: opacity 0.2s ease;
+}
+
+/* Large-document layout virtualization: skip Blink style/layout/paint for
+   off-screen top-level blocks in multi-megabyte documents (>150KB) without
+   affecting normal documents. */
+.editor-wrapper.is-large-document .mu-container > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
+
+.side-bar-toc .el-tree-node {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 24px;
 }

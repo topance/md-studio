@@ -8,12 +8,12 @@ export const createDefaultLayout = (
   }
 ): WindowLayoutState => ({
   sidebar: {
-    visible: false,
+    visible: true,
     activeView: 'files',
-    preferredWidthPx: 280,
-    openedFiles: { expanded: true, preferredHeightPx: 112 }
+    preferredWidthPx: 260,
+    openedFiles: { expanded: false, preferredHeightPx: 112 }
   },
-  outline: { visible: true, position: preferences.tocPosition, preferredWidthPx: 220 },
+  outline: { visible: false, position: preferences.tocPosition, preferredWidthPx: 220 },
   tabBar: { visible: false },
   modes: { sourceCode: preferences.sourceCodeModeEnabled, focus: false, typewriter: false }
 })

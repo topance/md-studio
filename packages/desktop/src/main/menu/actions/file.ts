@@ -1,5 +1,7 @@
 
-import { stat } from 'fs/promises'
+import { randomUUID } from 'node:crypto'
+import os from 'node:os'
+import { stat, unlink, writeFile as fsWriteFile } from 'fs/promises'
 import path from 'path'
 import {
   BrowserWindow,
@@ -26,6 +28,7 @@ import { normalizeAndResolvePath, resolveLocalLinkTarget, writeFile } from '../.
 
 import { documentWrites } from '../../filesystem/documentWrites'
 import { getPath } from '../../utils'
+import { markdownToDocxBuffer, type DiagramImagePayload } from '../../utils/docxExport'
 import pandoc, {
   PANDOC_EXPORT_FORMATS,
   formatLinksMedia,
@@ -52,6 +55,7 @@ interface PageOptions {
   pageSizeWidth?: number
   pageSizeHeight?: number
   isLandscape?: boolean
+  diagramImages?: Array<DiagramImagePayload | null>
 }
 
 const getExportExtensionFilter = (type: string): Electron.FileFilter[] | undefined => {
@@ -67,6 +71,20 @@ const getExportExtensionFilter = (type: string): Electron.FileFilter[] | undefin
       {
         name: 'Hypertext Markup Language',
         extensions: ['html']
+      }
+    ]
+  } else if (type === 'docx') {
+    return [
+      {
+        name: 'Word Document',
+        extensions: ['docx']
+      }
+    ]
+  } else if (type === 'png') {
+    return [
+      {
+        name: 'PNG Image',
+        extensions: ['png']
       }
     ]
   }
@@ -133,6 +151,58 @@ const handleResponseForExport = async(e: IpcMainEvent, payload: ExportPayload): 
         const data = await win.webContents.printToPDF(options)
         removePrintServiceFromWindow(win)
         await writeFile(filePath, data, extension, 'binary')
+      } else if (type === 'docx') {
+        const buffer = await markdownToDocxBuffer(content ?? '', {
+          baseDir: dirname,
+          title: nakedFilename,
+          diagramImages: pageOptions?.diagramImages
+        })
+        await writeFile(filePath, buffer, extension, 'binary')
+      } else if (type === 'png') {
+        if (!content) {
+          throw new Error('No HTML content found.')
+        }
+        const tmpHtmlPath = path.join(os.tmpdir(), `marktext-export-${randomUUID()}.html`)
+        await fsWriteFile(tmpHtmlPath, content, 'utf8')
+        const captureWin = new BrowserWindow({
+          width: 960,
+          height: 800,
+          show: false,
+          backgroundColor: '#ffffff',
+          webPreferences: {
+            offscreen: true,
+            sandbox: true,
+            nodeIntegration: false,
+            contextIsolation: true
+          }
+        })
+        try {
+          await captureWin.loadFile(tmpHtmlPath)
+          await captureWin.webContents.executeJavaScript(`
+            Promise.race([
+              Promise.all([
+                document.fonts ? document.fonts.ready : Promise.resolve(),
+                ...Array.from(document.images).map((img) =>
+                  img.complete
+                    ? Promise.resolve()
+                    : new Promise((res) => { img.onload = res; img.onerror = res })
+                )
+              ]),
+              new Promise((res) => setTimeout(res, 3000))
+            ])
+          `)
+          const measuredHeight = (await captureWin.webContents.executeJavaScript(
+            'Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)'
+          )) as number
+          const targetHeight = Math.min(Math.max(400, Math.ceil(measuredHeight) + 48), 16000)
+          captureWin.setContentSize(960, targetHeight)
+          await new Promise((resolve) => setTimeout(resolve, 180))
+          const image = await captureWin.webContents.capturePage()
+          await writeFile(filePath, image.toPNG(), extension, 'binary')
+        } finally {
+          if (!captureWin.isDestroyed()) captureWin.destroy()
+          await unlink(tmpHtmlPath).catch(() => {})
+        }
       } else {
         if (!content) {
           throw new Error('No HTML content found.')

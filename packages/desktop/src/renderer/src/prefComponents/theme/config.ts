@@ -3,6 +3,13 @@ export interface ThemeDescriptor {
 }
 
 export const themes: ReadonlyArray<ThemeDescriptor> = [
+  // Typora Classic Themes
+  { name: 'typora-github' },
+  { name: 'typora-vue' },
+  { name: 'typora-newsprint' },
+  { name: 'typora-gothic' },
+  { name: 'typora-pixyll' },
+  { name: 'typora-night' },
   // Light Themes (alphabetical)
   { name: 'ayu-light' },
   { name: 'light' },
@@ -40,5 +47,24 @@ export const themes: ReadonlyArray<ThemeDescriptor> = [
   { name: 'tokyo-night-storm' }
 ]
 
-export const themeLabel = (name: string): string => name.split('-')
-  .map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+export const typoraClassicThemes: ReadonlyArray<ThemeDescriptor> = [
+  { name: 'typora-github' },
+  { name: 'typora-vue' },
+  { name: 'typora-newsprint' },
+  { name: 'typora-gothic' },
+  { name: 'typora-pixyll' },
+  { name: 'typora-night' }
+]
+
+const TYPORA_THEME_LABELS: Record<string, string> = {
+  'typora-github': 'GitHub',
+  'typora-vue': 'Vue',
+  'typora-newsprint': 'Newsprint',
+  'typora-gothic': 'Gothic',
+  'typora-pixyll': 'Pixyll',
+  'typora-night': 'Night'
+}
+
+export const themeLabel = (name: string): string =>
+  TYPORA_THEME_LABELS[name] ??
+  name.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')

@@ -37,7 +37,13 @@ import {
   solarizedLight,
   ayuLight,
   everforestLight,
-  rosePineDawn
+  rosePineDawn,
+  typoraGithub,
+  typoraNight,
+  typoraVue,
+  typoraNewsprint,
+  typoraGothic,
+  typoraPixyll
 } from './themeColor'
 import { isLinux } from './index'
 
@@ -166,6 +172,24 @@ export const addThemeStyle = (theme: string): void => {
       break
     case 'rose-pine-dawn':
       themeStyleEle.innerHTML = patchTheme(rosePineDawn())
+      break
+    case 'typora-github':
+      themeStyleEle.innerHTML = patchTheme(typoraGithub())
+      break
+    case 'typora-night':
+      themeStyleEle.innerHTML = patchTheme(typoraNight())
+      break
+    case 'typora-vue':
+      themeStyleEle.innerHTML = patchTheme(typoraVue())
+      break
+    case 'typora-newsprint':
+      themeStyleEle.innerHTML = patchTheme(typoraNewsprint())
+      break
+    case 'typora-gothic':
+      themeStyleEle.innerHTML = patchTheme(typoraGothic())
+      break
+    case 'typora-pixyll':
+      themeStyleEle.innerHTML = patchTheme(typoraPixyll())
       break
     default:
       break

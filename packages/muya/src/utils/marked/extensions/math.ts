@@ -312,7 +312,12 @@ function blockKatex(renderer: (token: IMathToken) => string) {
         name: 'multiplemath',
         level: 'block' as const,
         start(src: string) {
-            return src.indexOf('\n$');
+            // Marked uses start() only to interrupt the current paragraph, which ends at a blank line.
+            // Scanning past `\n\n` causes O(N^2) scanning and multi-MB substring slicing per paragraph.
+            const blankIdx = src.indexOf('\n\n');
+            const head = blankIdx === -1 ? src : src.slice(0, blankIdx);
+            const idx = head.indexOf('\n$');
+            return idx === -1 ? undefined : idx;
         },
         tokenizer(src: string) {
             const match = src.match(blockRule);

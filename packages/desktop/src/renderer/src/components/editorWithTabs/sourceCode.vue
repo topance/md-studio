@@ -2,6 +2,7 @@
   <div
     ref="sourceCodeContainer"
     class="source-code"
+    :class="{ 'is-large-source': isLargeSource }"
     @scroll.passive="handleScroll"
   />
 </template>
@@ -50,8 +51,36 @@ const sourceCodeContainer = ref<HTMLDivElement | null>(null)
 const editor = shallowRef<CodeMirror.Editor | null>(null)
 const viewDestroyed = ref(false)
 const tabId = ref<string | null>(null)
+const isLargeSource = ref(false)
 let resizeObserver: ResizeObserver | undefined
 let releaseViewState: (() => void) | undefined
+let scrollRafId: number | null = null
+let pendingSaveTimer: ReturnType<typeof setTimeout> | null = null
+let docGeneration = 0
+let headingGeneration = -1
+
+const LARGE_SOURCE_BYTES = 150_000
+const LARGE_SOURCE_LINES = 3000
+
+const checkIsLargeSource = (text?: string): boolean => {
+  if (!text) return false
+  if (text.length > LARGE_SOURCE_BYTES) return true
+  let lines = 1
+  let idx = text.indexOf('\n')
+  while (idx !== -1) {
+    lines++
+    if (lines > LARGE_SOURCE_LINES) return true
+    idx = text.indexOf('\n', idx + 1)
+  }
+  return false
+}
+
+const cancelPendingSave = (): void => {
+  if (pendingSaveTimer !== null) {
+    clearTimeout(pendingSaveTimer)
+    pendingSaveTimer = null
+  }
+}
 
 const {
   theme,
@@ -198,7 +227,13 @@ const handleFileChange = (payload: unknown) => {
   }
 
   if (typeof newMarkdown === 'string' && editor.value.getValue() !== newMarkdown) {
+    const nextLarge = checkIsLargeSource(newMarkdown)
+    if (nextLarge !== isLargeSource.value) {
+      isLargeSource.value = nextLarge
+      editor.value.setOption('viewportMargin', nextLarge ? 50 : Infinity)
+    }
     editor.value.setValue(newMarkdown)
+    docGeneration++
   }
   if (!isSameTabReload) restoreSourceHistory(id, editor.value)
 
@@ -337,7 +372,39 @@ const updateSelectionWordCount = (cm: CodeMirror.Editor) => {
   editorStore.SET_SELECTION_WORD_COUNT(hasSelection ? getWordCount(selectedText) : null)
 }
 
+const getCursorOnly = (cm: CodeMirror.Editor) => {
+  let focus = cm.getCursor('head')
+  let anchor = cm.getCursor('anchor')
+
+  const convertToMuyaCursor = (cursor: CodeMirror.Position) => {
+    const line = cm.getLine(cursor.line)
+    const preLine = cm.getLine(cursor.line - 1)
+    const nextLine = cm.getLine(cursor.line + 1)
+    return adjustCursor(
+      cursor,
+      preLine,
+      line,
+      nextLine,
+      (lineNumber) => {
+        return cm.getLine(lineNumber)
+      },
+      cm.lineCount()
+    )
+  }
+
+  anchor = convertToMuyaCursor(anchor)
+  focus = convertToMuyaCursor(focus)
+
+  if (anchor && focus && anchor.line > focus.line) {
+    const tmpCursor = focus
+    focus = anchor
+    anchor = tmpCursor
+  }
+  return { focus, anchor }
+}
+
 const saveContent = (cm: CodeMirror.Editor) => {
+  cancelPendingSave()
   const { cursor, markdown: newMarkdown } = getMarkdownAndCursor(cm)
   const wordCount = getWordCount(newMarkdown)
   if (!viewDestroyed.value) {
@@ -355,15 +422,13 @@ const saveContent = (cm: CodeMirror.Editor) => {
   }
 }
 
-let headingMarkdown = ''
 let headingLines: number[] = []
 
 const setActiveHeadingAtLine = (line: number): void => {
   if (!editor.value) return
-  const markdown = editor.value.getValue()
-  if (markdown !== headingMarkdown) {
-    headingMarkdown = markdown
-    headingLines = getMarkdownHeadingLines(markdown)
+  if (docGeneration !== headingGeneration) {
+    headingGeneration = docGeneration
+    headingLines = getMarkdownHeadingLines(editor.value.getValue())
   }
   let slug: string | null = null
   for (let index = 0; index < editorStore.listToc.length; index++) {
@@ -383,27 +448,65 @@ const updateActiveHeadingFromScroll = (): void => {
 }
 
 const handleScroll = (): void => {
-  updateActiveHeadingFromScroll()
   documentViewChanged()
+  if (scrollRafId !== null) return
+  scrollRafId = requestAnimationFrame(() => {
+    scrollRafId = null
+    updateActiveHeadingFromScroll()
+  })
 }
 
 const listenChange = (cm: CodeMirror.Editor) => {
+  cm.on('change', (instance: CodeMirror.Editor) => {
+    docGeneration++
+    if (isLargeSource.value) {
+      cancelPendingSave()
+      pendingSaveTimer = setTimeout(() => {
+        pendingSaveTimer = null
+        if (!viewDestroyed.value && editor.value === instance) {
+          saveContent(instance)
+        }
+      }, 150)
+    } else {
+      saveContent(instance)
+    }
+  })
+
   cm.on('cursorActivity', (instance: CodeMirror.Editor) => {
-    saveContent(instance)
+    // Pure cursor movement must not copy the entire document or re-run wordCount on large files.
+    if (!viewDestroyed.value && tabId.value && currentTab.value?.id === tabId.value) {
+      const cursor = getCursorOnly(instance)
+      currentTab.value.muyaIndexCursor = cursor
+      currentTab.value.cursor = { anchor: instance.getCursor('anchor'), focus: instance.getCursor('head') }
+    }
     updateSelectionWordCount(instance)
     setActiveHeadingAtLine(instance.getCursor().line)
+  })
+
+  cm.on('scroll', () => {
+    if (isLargeSource.value) handleScroll()
   })
 }
 
 // #3580: in Source Code mode the WYSIWYG container is hidden, so the
 // `scroll-to-header` bus event (emitted when a TOC entry is clicked) must scroll
 // CodeMirror instead. Resolve the TOC entry to its heading line in the source.
+const flushPendingSourceSave = (): void => {
+  if (pendingSaveTimer !== null && editor.value && !viewDestroyed.value) {
+    saveContent(editor.value)
+  }
+}
+
 const handleScrollToHeader = (slug: unknown) => {
   if (!editor.value) return
   const index = editorStore.listToc.findIndex((item) => item.slug === slug)
   if (index < 0) return
   const line = findMarkdownHeadingLine(editor.value.getValue(), index)
   if (line < 0) return
+  if (isLargeSource.value) {
+    editor.value.scrollIntoView({ line, ch: 0 }, 100)
+    return
+  }
   // `.source-code` is the scroll container (CodeMirror renders full-height with
   // viewportMargin: Infinity, so its own scroller never scrolls).
   scrollSourceEditorToLine(editor.value, line, sourceCodeContainer.value)
@@ -420,6 +523,8 @@ onMounted(() => {
   const { markdown, muyaIndexCursor, textDirection } = props
   const container = sourceCodeContainer.value
   if (!container) return
+  isLargeSource.value = checkIsLargeSource(markdown)
+  docGeneration++
   const codeMirrorConfig: Record<string, unknown> = {
     value: markdown,
     lineNumbers: sourceCodeLineNumbers.value,
@@ -428,7 +533,7 @@ onMounted(() => {
     styleActiveLine: true,
     extraKeys: getSourceExtraKeys(isWindows),
     direction: textDirection,
-    viewportMargin: Infinity
+    viewportMargin: isLargeSource.value ? 50 : Infinity
   }
 
   if (railscastsThemes.includes(theme.value)) {
@@ -444,6 +549,7 @@ onMounted(() => {
   bus.on('redo', handleRedo)
   bus.on('image-action', handleImageAction)
   bus.on('scroll-to-header', handleScrollToHeader)
+  bus.on('flush-active-editor', flushPendingSourceSave)
 
   // CodeMirror's line tree relies on object identity and must not be proxied by Vue.
   const codeMirrorInstance = markRaw(codeMirror(container, codeMirrorConfig))
@@ -490,6 +596,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  cancelPendingSave()
+  if (scrollRafId !== null) {
+    cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
   releaseViewState?.()
   editor.value?.off('cursorActivity', documentViewChanged)
   resizeObserver?.disconnect()
@@ -513,6 +624,7 @@ onBeforeUnmount(() => {
   editorStore.SET_SELECTION_WORD_COUNT(null)
   lastSelectionKey = ''
   bus.off('scroll-to-header', handleScrollToHeader)
+  bus.off('flush-active-editor', flushPendingSourceSave)
 
   if (editor.value) {
     const { cursor, markdown: newMarkdown } = getMarkdownAndCursor(editor.value)
@@ -538,6 +650,13 @@ onBeforeUnmount(() => {
   margin: 50px auto;
   max-width: var(--editorAreaWidth);
   background: transparent;
+}
+.source-code.is-large-source {
+  overflow: hidden;
+}
+.source-code.is-large-source .CodeMirror {
+  height: 100%;
+  margin: 0 auto;
 }
 .source-code .CodeMirror-gutters {
   border-right: none;

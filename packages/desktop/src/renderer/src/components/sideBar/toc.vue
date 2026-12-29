@@ -92,6 +92,7 @@ const defaultProps = {
 interface TocNodeData {
   label?: unknown
   labelHtml?: unknown
+  sanitizedLabelHtml?: string
 }
 
 const plainLabel = (data: TocNodeData): string =>
@@ -100,17 +101,33 @@ const plainLabel = (data: TocNodeData): string =>
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const labelHtmlOf = (data: TocNodeData): string => {
+const sanitizeLabelHtml = (data: TocNodeData): string => {
   const html = typeof data.labelHtml === 'string' ? data.labelHtml : ''
-  return html ? sanitize(html, TOC_DOMPURIFY_CONFIG) : escapeHtml(plainLabel(data))
+  if (!html) return escapeHtml(plainLabel(data))
+  // Plain text headings without HTML tags need no DOMPurify DOM parse.
+  if (!html.includes('<')) return html
+  return sanitize(html, TOC_DOMPURIFY_CONFIG)
 }
+
+const labelHtmlOf = (data: TocNodeData): string =>
+  data.sanitizedLabelHtml ?? sanitizeLabelHtml(data)
 
 const { toc, currentFile } = storeToRefs(editorStore)
 const { wordWrapInToc } = storeToRefs(preferencesStore)
 
+type SanitizedTocNode = KeyedTocNode & { sanitizedLabelHtml: string; children: SanitizedTocNode[] }
+
+const attachSanitizedHtml = (nodes: KeyedTocNode[]): SanitizedTocNode[] =>
+  nodes.map((node) => ({
+    ...node,
+    sanitizedLabelHtml: sanitizeLabelHtml(node),
+    children: attachSanitizedHtml(node.children)
+  }))
+
 // Stable per-node key so el-tree preserves the user's expand/collapse state
 // across content edits (#3028) and tab switches (#3791). See deriveKeyedToc.
-const keyedToc = computed<KeyedTocNode[]>(() => deriveKeyedToc(toc.value))
+// Pre-sanitize heading HTML once when TOC changes instead of calling DOMPurify on every render.
+const keyedToc = computed<SanitizedTocNode[]>(() => attachSanitizedHtml(deriveKeyedToc(toc.value)))
 
 const collapsedKeys = computed(() => new Set(currentFile.value?.tocCollapsedKeys ?? []))
 let restoringTree = false
@@ -156,8 +173,25 @@ const toggleAll = (): void => setAllExpanded(allCollapsed.value)
 
 defineExpose({ canToggleAll, allCollapsed, setAllExpanded, toggleAll })
 
+const totalTocNodeCount = computed<number>(() => {
+  let count = 0
+  const walk = (nodes: KeyedTocNode[]): void => {
+    for (const node of nodes) {
+      count++
+      if (node.children.length) walk(node.children)
+    }
+  }
+  walk(keyedToc.value)
+  return count
+})
+
 // Hidden descendants keep their own state, without expanding their ancestors.
+// For massive outlines (>500 headings), default to top-level headings only so
+// el-tree does not synchronously mount thousands of nested Vue node components.
 const expandedKeys = computed<string[]>(() => {
+  if (totalTocNodeCount.value > 500 && collapsedKeys.value.size === 0) {
+    return []
+  }
   const keys: string[] = []
   const walk = (nodes: KeyedTocNode[]): void => {
     for (const node of nodes) {
@@ -169,9 +203,16 @@ const expandedKeys = computed<string[]>(() => {
   return keys
 })
 
+let lastRestoredTabId: string | undefined
 watch([() => currentFile.value?.id, keyedToc, collapsedKeys], async() => {
   const tabId = currentFile.value?.id
   const nodes = keyedToc.value
+  const collapsed = collapsedKeys.value
+  const isFreshTab = tabId !== lastRestoredTabId
+  lastRestoredTabId = tabId
+  // On a fresh tab with no collapsed keys, or a massive outline (>500 headings)
+  // that defaults to collapsed top-level branches, skip walking thousands of nodes.
+  if (collapsed.size === 0 && (isFreshTab || totalTocNodeCount.value > 500)) return
   await nextTick()
   if (tabId !== currentFile.value?.id || nodes !== keyedToc.value) return
   const tree = tocTreeRef.value
@@ -182,7 +223,7 @@ watch([() => currentFile.value?.id, keyedToc, collapsedKeys], async() => {
     for (const item of items) {
       const node = tree.getNode(item.key)
       if (node) {
-        const expanded = !collapsedKeys.value.has(item.key)
+        const expanded = !collapsed.has(item.key)
         if (node.expanded !== expanded) {
           if (expanded) node.expand(undefined, false)
           else node.collapse()
@@ -230,8 +271,13 @@ const revealActiveHeading = async(): Promise<void> => {
   if (!node) return
   tree.setCurrentKey(node.key, false)
   if (preserveOutlinePosition) return
-  const label = Array.from(treeElement.querySelectorAll<HTMLElement>('[data-toc-key]'))
-    .find(element => element.dataset.tocKey === node.key)
+  const keyStr = String(node.key)
+  const label =
+    typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+      ? treeElement.querySelector<HTMLElement>(`[data-toc-key="${CSS.escape(keyStr)}"]`)
+      : Array.from(treeElement.querySelectorAll<HTMLElement>('[data-toc-key]')).find(
+          (element) => element.dataset.tocKey === keyStr
+        )
   if (!label) return
   const bounds = label.getBoundingClientRect()
   const viewport = treeElement.getBoundingClientRect()
@@ -268,7 +314,14 @@ const handleClick = (data: { slug?: unknown }): void => {
 }
 
 .side-bar-toc .el-tree-node {
-  margin-top: 8px;
+  margin-top: 1px;
+}
+
+.side-bar-toc .el-tree-node__content {
+  height: 26px;
+  border-radius: 3px;
+  font-size: 13px;
+  color: var(--sideBarColor);
 }
 
 .side-bar-toc .el-tree {
@@ -285,9 +338,6 @@ const handleClick = (data: { slug?: unknown }): void => {
   height: 0;
 }
 
-/* The scoped slot replaced Element Plus's `<el-text truncated>` label, so its
-   truncation is re-declared here. `color: inherit` overrides the gray that
-   `el-text` imposed, which beat the themed color from `.el-tree` (#5094). */
 .side-bar-toc .el-tree-node__label {
   display: inline-block;
   max-width: 100%;
@@ -300,22 +350,22 @@ const handleClick = (data: { slug?: unknown }): void => {
 }
 
 .side-bar-toc .el-tree-node__expand-icon {
-  color: var(--sideBarIconColor);
+  color: var(--sideBarTextColor);
+  font-size: 11px;
 }
 
 .side-bar-toc .el-tree-node:focus > .el-tree-node__content {
-  background-color: var(--sideBarItemHoverBgColor);
+  background-color: transparent;
 }
 
 .side-bar-toc .el-tree-node__content:hover {
   background: var(--sideBarItemHoverBgColor);
 }
 
-/* Element Plus paints `.is-current` from a selector carrying
-   `.el-tree--highlight-current`, so overriding it needs that class too. */
 .side-bar-toc .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
   background-color: var(--sideBarItemHoverBgColor);
-  color: var(--themeColor);
+  color: var(--sideBarTitleColor);
+  font-weight: 600;
 }
 
 .side-bar-toc > li {

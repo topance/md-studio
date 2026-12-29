@@ -7,6 +7,16 @@ import type Preference from '../../preferences'
 // `menu.theme.<labelKey>`; `themeId` is both the menu item id and the value
 // passed to `selectTheme` / compared against the saved theme. (A few light
 // themes keep historical ids, e.g. cadmiumLight -> 'light'.)
+// Classic Typora themes displayed directly at the top of the Theme menu.
+const TYPORA_THEMES: ReadonlyArray<readonly [string, string]> = [
+  ['typoraGithub', 'typora-github'],
+  ['typoraGothic', 'typora-gothic'],
+  ['typoraNewsprint', 'typora-newsprint'],
+  ['typoraNight', 'typora-night'],
+  ['typoraPixyll', 'typora-pixyll'],
+  ['typoraVue', 'typora-vue']
+]
+
 const LIGHT_THEMES: ReadonlyArray<readonly [string, string]> = [
   ['ayuLight', 'ayu-light'],
   ['cadmiumLight', 'light'],
@@ -81,9 +91,11 @@ export default function(userPreference: Preference): MenuItemConstructorOptions 
     })
   }
 
-  // Group themes into nested submenus so the top-level Theme menu stays short
-  // instead of expanding to the full window height with 30+ flat items (#4534).
+  // Put classic Typora themes directly in the top-level Theme menu, followed by
+  // the extended Light/Dark theme submenus.
   submenu.push(
+    { type: 'separator' },
+    ...TYPORA_THEMES.map(themeRadio),
     { type: 'separator' },
     {
       label: t('menu.theme.lightThemes'),

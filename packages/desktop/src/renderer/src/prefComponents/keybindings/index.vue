@@ -1,6 +1,17 @@
 <template>
   <div class="pref-keybindings">
-    <h4>{{ t('preferences.keybindings.title') }}</h4>
+    <div class="keybindings-header">
+      <h4 class="tp-title">
+        {{ t('preferences.keybindings.title') }}
+      </h4>
+      <button
+        type="button"
+        class="tp-btn"
+        @click="router.push('/preference/general')"
+      >
+        ← 返回通用
+      </button>
+    </div>
     <setting-note class="shortcut-introduction">
       {{ t('preferences.keybindings.description') }}
       <help-link
@@ -181,11 +192,20 @@ const dumpKeyboardInformation = (): void => {
 
 <style scoped>
 .pref-keybindings.pref-setting {
-  --shortcut-footer-height: 65px;
+  --shortcut-footer-height: 60px;
 
   container-type: normal;
   margin-bottom: var(--shortcut-footer-height);
-  color: var(--editorColor);
+  color: var(--tp-text);
+}
+.keybindings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.keybindings-header .tp-title {
+  margin: 0;
 }
 .shortcut-introduction { margin: 20px 0 28px; }
 .shortcut-docs {
@@ -209,9 +229,9 @@ const dumpKeyboardInformation = (): void => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 52px;
+  min-height: 40px;
   border-bottom: 1px solid var(--editorColor10);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 .shortcut-row:last-child { border-bottom: none; }
 .shortcut-command {
@@ -224,7 +244,7 @@ const dumpKeyboardInformation = (): void => {
 .shortcut-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 .shortcut-row-controls {
   display: flex;
@@ -235,16 +255,17 @@ const dumpKeyboardInformation = (): void => {
 }
 .shortcut-accelerator {
   min-width: 44px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--editorColor10);
+  border-radius: 5px;
+  background: var(--sideBarBgColor);
   color: var(--editorColor80);
   cursor: pointer;
   font: inherit;
+  font-size: 12px;
   text-align: center;
-  transition: background-color 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 .shortcut-accelerator kbd {
   padding: 0;
@@ -253,10 +274,17 @@ const dumpKeyboardInformation = (): void => {
   box-shadow: none;
   color: inherit;
   font: inherit;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   white-space: nowrap;
 }
-.shortcut-accelerator.is-unbound { color: var(--editorColor50); }
-.shortcut-accelerator:not(:disabled):hover { background: var(--editorColor10); }
+.shortcut-accelerator.is-unbound {
+  color: var(--editorColor50);
+  background: transparent;
+}
+.shortcut-accelerator:not(:disabled):hover {
+  border-color: var(--themeColor);
+  color: var(--themeColor);
+}
 .shortcut-accelerator:focus-visible {
   outline: 2px solid var(--themeColor);
   outline-offset: 2px;

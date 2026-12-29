@@ -6,6 +6,7 @@ import BaseWindow, { WindowLifecycle, WindowType, type EnvLike, type PreferenceL
 import type Accessor from '../app/accessor'
 import { centerWindowOptions } from './utils'
 import { TITLE_BAR_HEIGHT, preferencesWinOptions, isLinux, isOsx } from '../config'
+import { t } from '../i18n'
 import log from 'electron-log'
 
 class SettingWindow extends BaseWindow {
@@ -44,8 +45,14 @@ class SettingWindow extends BaseWindow {
       }
     }
 
+    winOptions.width = 980
+    winOptions.height = 680
+    winOptions.title = t('preferences.title')
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
     const win = (this.browserWindow = new BrowserWindow(winOptions))
+    if (!isOsx) {
+      win.setMenuBarVisibility?.(false)
+    }
 
     win.webContents.on('did-fail-load', (_event, code, desc, url) => {
       log.error(`did-fail-load ${code} ${desc} @ ${url}`)
