@@ -1,5 +1,6 @@
 {
   "name": "marktext",
+  "productName": "MD Studio",
   "version": "0.1.2",
   "description": "MD Studio - Lightweight local Markdown viewer and editor",
   "main": "./out/main/index.js",
