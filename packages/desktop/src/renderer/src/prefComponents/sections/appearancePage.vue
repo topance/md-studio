@@ -317,7 +317,9 @@
     <el-dialog
       v-model="galleryOpen"
       title="选择主题"
-      width="min(760px, 90vw)"
+      width="min(680px, 90vw)"
+      align-center
+      append-to-body
       destroy-on-close
     >
       <div class="gallery-grid">
@@ -336,6 +338,11 @@
           </div>
         </button>
       </div>
+      <template #footer>
+        <el-button @click="galleryOpen = false">
+          {{ t('common.ok') }}
+        </el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -433,17 +440,23 @@ const selectThemeFromGallery = (name: string): void => {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--tp-border);
-  border-radius: 3px;
-  background: var(--tp-input-bg);
-  color: var(--tp-text);
+  border: 1px solid var(--floatBorderColor, #d0d7de);
+  border-radius: 4px;
+  background: var(--editorBgColor, #ffffff);
+  color: var(--editorColor, #333333);
   cursor: pointer;
   font: inherit;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.gallery-card.active,
 .gallery-card:hover {
-  border-color: var(--tp-accent);
+  border-color: var(--themeColor, #4183c4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.gallery-card.active {
+  border-color: var(--themeColor, #4183c4);
+  box-shadow: 0 0 0 1px var(--themeColor, #4183c4);
 }
 
 .gallery-card-name {
@@ -451,6 +464,6 @@ const selectThemeFromGallery = (name: string): void => {
   justify-content: space-between;
   padding: 6px 10px;
   font-size: 12.5px;
-  border-top: 1px solid var(--tp-border);
+  border-top: 1px solid var(--editorColor10, #e7eaed);
 }
 </style>

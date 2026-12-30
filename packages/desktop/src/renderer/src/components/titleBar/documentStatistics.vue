@@ -303,8 +303,8 @@ watch(
 
 .document-statistics__metric {
   width: 100%;
-  height: 38px;
-  padding: 0 8px;
+  height: 30px;
+  padding: 0 6px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -401,11 +401,11 @@ watch(
   box-sizing: border-box;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  padding: 18px;
-  border: 1px solid var(--floatBorderColor);
-  border-radius: 14px;
-  background: var(--floatBgColor);
-  box-shadow: var(--floatShadow);
-  color: var(--editorColor);
+  padding: 12px 14px;
+  border: 1px solid var(--floatBorderColor, #d0d7de);
+  border-radius: 5px;
+  background: var(--floatBgColor, #ffffff);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  color: var(--editorColor, #333333);
 }
 </style>

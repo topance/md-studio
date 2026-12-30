@@ -344,7 +344,9 @@
     <el-dialog
       v-model="diagramDialogOpen"
       title="图表选项"
-      width="460px"
+      width="500px"
+      align-center
+      append-to-body
       destroy-on-close
     >
       <div class="diagram-dialog-body">
@@ -422,6 +424,11 @@
           >
         </div>
       </div>
+      <template #footer>
+        <el-button @click="diagramDialogOpen = false">
+          {{ t('common.ok') }}
+        </el-button>
+      </template>
     </el-dialog>
   </div>
 </template>

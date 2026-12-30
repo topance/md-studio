@@ -103,7 +103,9 @@
       v-model="pickerOpen"
       class="theme-picker"
       :title="t('preferences.theme.chooseFor', { name: preferenceLabel(pickerTarget) })"
-      width="min(800px, 90vw)"
+      width="min(680px, 90vw)"
+      align-center
+      append-to-body
       destroy-on-close
     >
       <div class="theme-picker-tools">
@@ -350,16 +352,21 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--editorColor10);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--editorColor);
+  border: 1px solid var(--floatBorderColor, #d0d7de);
+  border-radius: 4px;
+  background: var(--editorBgColor, #ffffff);
+  color: var(--editorColor, #333333);
   cursor: pointer;
   font: inherit;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
-.theme-option.active,
 .theme-option:hover {
-  border-color: var(--themeColor);
+  border-color: var(--themeColor, #4183c4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.theme-option.active {
+  border-color: var(--themeColor, #4183c4);
+  box-shadow: 0 0 0 1px var(--themeColor, #4183c4);
 }
 .theme-option > span:last-child {
   padding: 7px 10px;

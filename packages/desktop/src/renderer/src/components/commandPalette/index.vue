@@ -4,12 +4,12 @@
       v-model="showCommandPalette"
       :show-close="false"
       :modal="true"
-      top="min(10vh, 36px)"
+      top="min(12vh, 48px)"
       class="ag-dialog-table"
-      width="min(500px, calc(100vw - 24px))"
+      width="min(540px, calc(100vw - 24px))"
       @close="handleDialogClose"
     >
-      <template #title>
+      <template #header>
         <div class="search-wrapper">
           <div class="input-wrapper input-focus-border">
             <input
@@ -420,35 +420,38 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(500px, calc(100vw - 24px));
+  width: min(540px, calc(100vw - 24px));
   height: auto;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  padding: 8px;
+  padding: 6px;
   margin: 0 auto;
-  margin-top: 8px;
   box-sizing: border-box;
-  color: var(--editorColor);
-  background: var(--floatBgColor);
-  border: 1px solid var(--floatBorderColor);
-  border-radius: 4px;
-  box-shadow: 0 3px 8px 3px var(--floatShadow);
+  color: var(--editorColor, #333333);
+  background: var(--floatBgColor, #ffffff);
+  border: 1px solid var(--floatBorderColor, #d0d7de);
+  border-radius: 5px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   z-index: 10000;
 }
 .input-wrapper {
   display: block;
   width: 100%;
-  border: 1px solid var(--inputBgColor);
-  background: var(--inputBgColor);
-  border-radius: 3px;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px solid var(--editorColor10, #e7eaed);
+  background: transparent;
+  border-radius: 0;
 }
 input.search {
   width: 100%;
-  height: 30px;
-  margin: 0 10px;
+  height: 36px;
+  padding: 0 10px;
+  margin: 0;
+  box-sizing: border-box;
   font-size: 14px;
-  color: var(--editorColor);
+  color: var(--editorColor, #333333);
   background: transparent;
   outline: none;
   border: none;
@@ -488,19 +491,17 @@ ul.commands li {
   justify-content: space-between;
   align-items: center;
   max-width: 100%;
-  height: 35px;
-  padding: 0 8px;
-  font-size: 14px;
-  line-height: 35px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-size: 13px;
+  line-height: 30px;
   text-overflow: ellipsis;
   cursor: pointer;
 }
-ul.commands li:hover {
-  background: var(--floatHoverColor);
-  opacity: 0.9;
-}
+ul.commands li:hover,
 ul.commands li.active {
-  background: var(--floatHoverColor);
+  background: var(--itemBgColor, rgba(0, 0, 0, 0.055));
 }
 ul.commands li.group-header {
   height: 24px;
@@ -548,16 +549,16 @@ ul.commands li span.shortcut {
 ul.commands li span.shortcut > kbd {
   display: inline-block;
   margin-left: 4px;
-  padding: 1px 7px;
+  padding: 0 6px;
   min-width: 10px;
   text-align: center;
-  font-family: inherit;
-  font-size: 12px;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
   line-height: 18px;
-  color: var(--editorColor);
-  background: var(--floatBgColor);
-  border: 1px solid var(--floatBorderColor);
-  border-radius: 4px;
+  color: var(--editorColor50, #777777);
+  background: var(--sideBarBgColor, #fafafa);
+  border: 1px solid var(--editorColor10, #e7eaed);
+  border-radius: 3px;
 }
 
 .fade-enter-active,
@@ -578,10 +579,14 @@ ul.commands li span.shortcut > kbd {
   box-shadow: none !important;
   border: none !important;
   background: none !important;
+  overflow: visible !important;
 }
 .command-palette .el-dialog__header {
-  margin-bottom: 20px;
+  display: block;
+  min-height: 0;
+  margin-bottom: 0;
   padding: 0 !important;
+  border-bottom: none !important;
 }
 .command-palette .el-dialog__body {
   display: none !important;

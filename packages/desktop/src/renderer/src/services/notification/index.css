@@ -1,40 +1,62 @@
 .el-notification.mt-notification {
-  --el-notification-width: 350px;
+  --el-notification-width: 330px;
   --el-notification-radius: 5px;
-  --el-notification-title-font-size: 14px;
-  --el-notification-content-font-size: 14px;
+  --el-notification-title-font-size: 13px;
+  --el-notification-content-font-size: 12.5px;
   --el-notification-group-margin-right: 0;
-  width: min(350px, calc(100vw - 32px));
-  min-width: 280px;
-  border: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  width: min(330px, calc(100vw - 32px));
+  min-width: 260px;
+  padding: 12px 14px;
+  background-color: var(--floatBgColor, #ffffff);
+  color: var(--editorColor, #333333);
+  border: 1px solid var(--floatBorderColor, #d0d7de);
+  border-left-width: 3px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
-.el-notification.mt-notification .el-notification__title,
-.el-notification.mt-notification .el-notification__content {
-  color: inherit;
+.dark .el-notification.mt-notification {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 .el-notification.mt-notification .el-notification__title {
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
+  color: var(--editorColor, #333333);
+}
+
+.el-notification.mt-notification .el-notification__content {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--editorColor60, #555555);
 }
 
 .el-notification.mt-notification .el-notification__icon {
-  padding: 4px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  color: inherit;
+  font-size: 16px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  background: transparent;
+  padding: 0;
 }
 
 .el-notification.mt-notification .el-notification__closeBtn {
-  color: inherit;
-  opacity: 0.8;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--editorColor50, #777777);
 }
 
 .el-notification.mt-notification .el-notification__closeBtn:hover {
-  color: inherit;
-  opacity: 1;
+  background: var(--itemBgColor, rgba(0, 0, 0, 0.05));
+  color: var(--editorColor, #333333);
 }
 
 .mt-notification__body {
@@ -47,6 +69,7 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: break-word;
+  user-select: text;
 }
 
 .el-notification.mt-notification .mt-notification__confirm {
@@ -54,41 +77,45 @@
   width: 24px;
   height: 24px;
   font-size: 14px;
-  /* The close icon sits 15px from the root edge; the content ends at the 26px
-     right padding, so pull the action out to match its right edge. */
-  margin-right: -11px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--floatBorderColor, #c8c8c8);
   border-radius: 3px;
+  background: var(--buttonBgColor, #f5f5f5);
+  color: var(--buttonFontColor, #333333);
 }
 
 .el-notification.mt-notification .mt-notification__confirm:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--buttonBgColorHover, #eaeaea);
 }
 
-/* The toast is filled with the notification colour, which the text colour is
-   chosen to contrast with. */
 .el-notification.mt-notification .mt-notification__confirm:focus-visible {
-  outline-color: currentColor;
+  outline: 1px solid var(--themeColor, #4183c4);
+  outline-offset: 1px;
 }
 
-.el-notification.mt-notification.mt-primary {
-  background-color: var(--notificationPrimaryBg);
-  color: var(--notificationPrimaryColor);
-}
-
+.el-notification.mt-notification.mt-primary,
 .el-notification.mt-notification.mt-info {
-  background-color: var(--notificationInfoBg);
-  color: var(--notificationInfoColor);
+  border-left-color: var(--themeColor, #4183c4);
+}
+
+.el-notification.mt-notification.mt-primary .el-notification__icon,
+.el-notification.mt-notification.mt-info .el-notification__icon {
+  color: var(--themeColor, #4183c4);
 }
 
 .el-notification.mt-notification.mt-warn {
-  background-color: var(--notificationWarningBg);
-  color: var(--notificationWarningColor);
+  border-left-color: #d97706;
+}
+
+.el-notification.mt-notification.mt-warn .el-notification__icon {
+  color: #d97706;
 }
 
 .el-notification.mt-notification.mt-error {
-  background-color: var(--notificationErrorBg);
-  color: var(--notificationErrorColor);
+  border-left-color: var(--deleteColor, #d73a49);
+}
+
+.el-notification.mt-notification.mt-error .el-notification__icon {
+  color: var(--deleteColor, #d73a49);
 }
 
 .mt-notification__body.has-actions {
@@ -109,29 +136,30 @@
   align-items: center;
   justify-content: center;
   height: 26px;
-  padding: 0 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: transparent;
-  color: inherit;
+  padding: 0 11px;
+  border-radius: 3px;
+  border: var(--buttonBorder, 1px solid #c8c8c8);
+  background: var(--buttonBgColor, #f5f5f5);
+  color: var(--buttonFontColor, #333333);
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .el-notification.mt-notification .mt-notification__action:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--buttonBgColorHover, #eaeaea);
 }
 
 .el-notification.mt-notification .mt-notification__action.is-primary {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.55);
-  font-weight: 600;
+  background: var(--buttonPrimaryBgColor, #4183c4);
+  border-color: transparent;
+  color: var(--buttonPrimaryFontColor, #ffffff);
+  font-weight: 500;
 }
 
 .el-notification.mt-notification .mt-notification__action.is-primary:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--buttonPrimaryBgColorHover, #3572b0);
 }
 
 .mt-update-progress {
@@ -142,23 +170,24 @@
 }
 
 .mt-update-progress__text {
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.45;
+  color: var(--editorColor60, #555555);
   overflow-wrap: break-word;
 }
 
 .mt-update-progress__track {
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--editorColor10, #e7eaed);
   overflow: hidden;
 }
 
 .mt-update-progress__fill {
   height: 100%;
   border-radius: 999px;
-  background: currentColor;
+  background: var(--themeColor, #4183c4);
   transition: width 0.18s ease-out;
 }
 
