@@ -2,10 +2,14 @@ import { BrowserWindow, Menu, ipcMain } from 'electron'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
 import { isOsx } from '../../config'
-import { checkForUpdates, handleUpdateDecision } from '../../updater'
+import { checkForUpdates, handleUpdateDecision, cancelUpdateDownload } from '../../updater'
 
-ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
-  void handleUpdateDecision(!!needUpdate)
+ipcMain.on('mt::NEED_UPDATE', (_e, payload?: { needUpdate?: boolean; sessionId?: number }) => {
+  void handleUpdateDecision(!!payload?.needUpdate, payload?.sessionId)
+})
+
+ipcMain.on('mt::CANCEL_UPDATE', (_e, payload?: { sessionId?: number }) => {
+  cancelUpdateDownload(payload?.sessionId)
 })
 
 ipcMain.on('mt::check-for-update', (e) => {

@@ -36,11 +36,18 @@ export type SaveDocumentResult =
 import type { StateIpcInvokeChannels, StateIpcMainEvents } from './applicationState'
 
 export interface UpdateProgressInfo {
+  sessionId: number
   version: string
   percent: number | null
   transferred: number
   total: number
-  phase: 'downloading' | 'verifying' | 'launching'
+  phase: 'checking' | 'downloading' | 'verifying' | 'launching'
+}
+
+export interface UpdateAvailableInfo {
+  sessionId: number
+  version: string
+  message: string
 }
 
 export interface SerializedMenuItem {
@@ -143,7 +150,8 @@ export interface IpcSendChannels {
   'menu-add-recently-used': [filePath: string]
   'menu-clear-recently-used': []
   'mt::remove-recently-used-document': [pathname: string]
-  'mt::NEED_UPDATE': [payload?: unknown]
+  'mt::NEED_UPDATE': [payload?: { needUpdate: boolean; sessionId?: number }]
+  'mt::CANCEL_UPDATE': [payload?: { sessionId?: number }]
   'mt::add-recently-used-document': [filePath: string]
   'mt::app-try-quit': []
   'mt::ask-for-image-auto-path': [payload: unknown]
@@ -236,7 +244,7 @@ export interface IpcSyncChannels {
 export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::toggle-read-only': []
   'language-changed': [language: string]
-  'mt::UPDATE_AVAILABLE': [info?: unknown]
+  'mt::UPDATE_AVAILABLE': [info?: UpdateAvailableInfo | string]
   'mt::UPDATE_DOWNLOADED': [info?: unknown]
   'mt::UPDATE_ERROR': [error: unknown]
   'mt::UPDATE_NOT_AVAILABLE': [info?: unknown]
@@ -256,6 +264,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::editor-paragraph-action': [payload: { type: string }]
   'mt::editor-rename-file': []
   'mt::execute-command-by-id': [commandId: string]
+  'mt::export-status': [payload: { exporting: boolean; type: string }]
   'mt::export-success': [payload: { type: string; filePath: string; linksMedia?: boolean }]
   'mt::export-with-pandoc': [target: string]
   'mt::invalidate-image-cache': []

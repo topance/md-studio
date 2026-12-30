@@ -2,15 +2,19 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { app, net, shell, type BrowserWindow } from 'electron'
+import { app, BrowserWindow, net, shell } from 'electron'
 import log from 'electron-log'
-import type { UpdateProgressInfo } from '../../shared/types/ipc'
+import type { UpdateAvailableInfo, UpdateProgressInfo } from '../../shared/types/ipc'
 
 export const UPDATE_REPO = 'topance/md-studio'
 const LATEST_RELEASE_API = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`
 const REQUEST_TIMEOUT_MS = 12_000
-const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000
+const DOWNLOAD_STALL_TIMEOUT_MS = 45_000
 const PROGRESS_THROTTLE_MS = 150
+
+const ACCEPT_GITHUB_API = 'application/vnd.github+json'
+const ACCEPT_BINARY = 'application/octet-stream'
+const ACCEPT_TEXT = 'text/plain, */*'
 
 export interface ReleaseAsset {
   name: string
@@ -26,6 +30,7 @@ interface GithubReleaseResponse {
 }
 
 interface PendingUpdate {
+  sessionId: number
   version: string
   installerAsset: ReleaseAsset
   sha256Asset: ReleaseAsset | null
@@ -44,13 +49,19 @@ const parseSemver = (raw: string): ParsedSemver | null => {
   const [core, pre] = cleaned.split('-', 2)
   if (!core) return null
   const parts = core.split('.').map((part) => Number.parseInt(part, 10))
-  if (parts.length < 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) {
+  const [major, minor, patch] = parts
+  if (
+    major === undefined ||
+    minor === undefined ||
+    patch === undefined ||
+    parts.some((n) => !Number.isFinite(n) || n < 0)
+  ) {
     return null
   }
   return {
-    major: parts[0]!,
-    minor: parts[1]!,
-    patch: parts[2]!,
+    major,
+    minor,
+    patch,
     prerelease: pre ? pre.split('.') : []
   }
 }
@@ -99,18 +110,22 @@ export const parseSha256Sums = (content: string): Map<string, string> => {
     const line = rawLine.trim()
     if (!line) continue
     const match = /^([a-fA-F0-9]{64})\s+\*?(.+)$/.exec(line)
-    if (match) {
-      map.set(match[2]!.trim(), match[1]!.toLowerCase())
+    if (match && match[1] && match[2]) {
+      map.set(match[2].trim(), match[1].toLowerCase())
     }
   }
   return map
 }
 
-export const pickWindowsInstallerAsset = (assets: ReleaseAsset[]): ReleaseAsset | null => {
+export const pickWindowsInstallerAsset = (
+  assets: ReleaseAsset[],
+  arch: string = process.arch
+): ReleaseAsset | null => {
   const exeAssets = assets.filter((a) => /\.exe$/i.test(a.name))
   if (exeAssets.length === 0) return null
+  const archPattern = arch === 'arm64' ? /arm64/i : /x64/i
   return (
-    exeAssets.find((a) => /setup\.exe$/i.test(a.name) && /x64/i.test(a.name)) ??
+    exeAssets.find((a) => /setup\.exe$/i.test(a.name) && archPattern.test(a.name)) ??
     exeAssets.find((a) => /setup\.exe$/i.test(a.name)) ??
     exeAssets[0] ??
     null
@@ -122,30 +137,44 @@ const formatMB = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const safeSend = (
-  win: BrowserWindow | null,
-  channel: 'mt::UPDATE_AVAILABLE' | 'mt::UPDATE_NOT_AVAILABLE' | 'mt::UPDATE_DOWNLOADED' | 'mt::UPDATE_ERROR',
-  message: string
+const getLiveWindows = (preferred: BrowserWindow | null): BrowserWindow[] => {
+  const all = typeof BrowserWindow?.getAllWindows === 'function'
+    ? BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && !w.webContents.isDestroyed())
+    : []
+  if (all.length > 0) return all
+  if (preferred && !preferred.isDestroyed() && !preferred.webContents.isDestroyed()) {
+    return [preferred]
+  }
+  return []
+}
+
+const broadcast = (
+  preferredWin: BrowserWindow | null,
+  channel:
+    | 'mt::UPDATE_AVAILABLE'
+    | 'mt::UPDATE_NOT_AVAILABLE'
+    | 'mt::UPDATE_DOWNLOADED'
+    | 'mt::UPDATE_ERROR'
+    | 'mt::UPDATE_PROGRESS',
+  payload: string | UpdateAvailableInfo | UpdateProgressInfo
 ): void => {
-  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
-    win.webContents.send(channel, message)
+  for (const win of getLiveWindows(preferredWin)) {
+    win.webContents.send(channel, payload)
   }
 }
 
-const safeSendProgress = (win: BrowserWindow | null, info: UpdateProgressInfo): void => {
-  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
-    win.webContents.send('mt::UPDATE_PROGRESS', info)
-  }
-}
-
-const fetchWithTimeout = async(url: string, timeoutMs: number): Promise<Response> => {
+const fetchWithTimeout = async(
+  url: string,
+  timeoutMs: number,
+  accept: string
+): Promise<Response> => {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     return await net.fetch(url, {
       signal: controller.signal,
       headers: {
-        Accept: 'application/vnd.github+json',
+        Accept: accept,
         'User-Agent': 'md-studio-updater'
       }
     })
@@ -154,24 +183,72 @@ const fetchWithTimeout = async(url: string, timeoutMs: number): Promise<Response
   }
 }
 
+const closeWriteStream = (stream: fs.WriteStream): Promise<void> =>
+  new Promise((resolve) => {
+    if (stream.closed || stream.destroyed) {
+      resolve()
+      return
+    }
+    stream.once('close', () => resolve())
+    stream.destroy()
+  })
+
+const promoteInstallerFile = async(partPath: string, destDir: string, safeFilename: string): Promise<string> => {
+  const ext = path.extname(safeFilename)
+  const base = path.basename(safeFilename, ext)
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const candidateName = attempt === 0 ? safeFilename : `${base}-${attempt + 1}${ext}`
+    const candidatePath = path.join(destDir, candidateName)
+    try {
+      await fs.promises.rm(candidatePath, { force: true }).catch(() => {})
+      await fs.promises.rename(partPath, candidatePath)
+      return candidatePath
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code
+      if (code === 'EBUSY' || code === 'EPERM' || code === 'EACCES') {
+        log.warn(`[updater] target path locked (${code}), trying alternate filename:`, candidatePath)
+        continue
+      }
+      throw err
+    }
+  }
+
+  throw new Error('旧安装程序正在运行并占用目标文件，请先关闭旧安装向导后重试。')
+}
+
 let busy = false
+let sessionSeq = 0
 let activeWin: BrowserWindow | null = null
 let pendingUpdate: PendingUpdate | null = null
+let activeDownloadController: AbortController | null = null
+let activeDownloadSessionId: number | null = null
+let canceledByUser = false
 
 export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promise<void> => {
   if (busy) {
-    safeSend(browserWindow, 'mt::UPDATE_NOT_AVAILABLE', '正在检查或下载更新，请稍候…')
+    broadcast(browserWindow, 'mt::UPDATE_NOT_AVAILABLE', '正在检查或下载更新，请稍候…')
     return
   }
 
   busy = true
   activeWin = browserWindow
   pendingUpdate = null
+  const sessionId = ++sessionSeq
+
+  broadcast(activeWin, 'mt::UPDATE_PROGRESS', {
+    sessionId,
+    version: '',
+    percent: null,
+    transferred: 0,
+    total: 0,
+    phase: 'checking'
+  })
 
   try {
-    const res = await fetchWithTimeout(LATEST_RELEASE_API, REQUEST_TIMEOUT_MS)
+    const res = await fetchWithTimeout(LATEST_RELEASE_API, REQUEST_TIMEOUT_MS, ACCEPT_GITHUB_API)
     if (res.status === 404) {
-      safeSend(activeWin, 'mt::UPDATE_NOT_AVAILABLE', `当前已是最新版本 (v${app.getVersion()})`)
+      broadcast(activeWin, 'mt::UPDATE_NOT_AVAILABLE', `当前已是最新版本 (v${app.getVersion()})`)
       return
     }
     if (!res.ok) {
@@ -183,7 +260,7 @@ export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promi
     const currentVersion = app.getVersion()
 
     if (!latestTag || compareSemver(latestTag, currentVersion) <= 0) {
-      safeSend(activeWin, 'mt::UPDATE_NOT_AVAILABLE', `当前已是最新版本 (v${currentVersion})`)
+      broadcast(activeWin, 'mt::UPDATE_NOT_AVAILABLE', `当前已是最新版本 (v${currentVersion})`)
       return
     }
 
@@ -192,7 +269,7 @@ export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promi
     const releaseUrl = release.html_url || `https://github.com/${UPDATE_REPO}/releases`
 
     if (!installerAsset) {
-      safeSend(
+      broadcast(
         activeWin,
         'mt::UPDATE_NOT_AVAILABLE',
         `发现新版本 ${latestTag}，但尚未找到 Windows 安装包，请稍后重试。`
@@ -202,6 +279,7 @@ export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promi
 
     const sha256Asset = assets.find((a) => /^SHA256SUMS\.txt$/i.test(a.name)) ?? null
     pendingUpdate = {
+      sessionId,
       version: latestTag,
       installerAsset,
       sha256Asset,
@@ -210,23 +288,37 @@ export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promi
 
     const sizeText = formatMB(installerAsset.size)
     const detail = sizeText ? `（当前 v${currentVersion}，安装包约 ${sizeText}）` : `（当前 v${currentVersion}）`
-    safeSend(
-      activeWin,
-      'mt::UPDATE_AVAILABLE',
-      `发现新版本 ${latestTag}${detail}，是否立即下载并安装？`
-    )
+    broadcast(activeWin, 'mt::UPDATE_AVAILABLE', {
+      sessionId,
+      version: latestTag,
+      message: `发现新版本 ${latestTag}${detail}，是否立即下载并安装？`
+    })
   } catch (err) {
     const msg = err instanceof Error && err.name === 'AbortError'
       ? '检查更新超时，请检查网络连接后重试。'
       : `检查更新失败：${err instanceof Error ? err.message : String(err)}`
     log.error('[updater] checkForUpdates failed:', err)
-    safeSend(activeWin, 'mt::UPDATE_ERROR', msg)
+    broadcast(activeWin, 'mt::UPDATE_ERROR', msg)
   } finally {
     busy = false
   }
 }
 
-export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> => {
+export const cancelUpdateDownload = (sessionId?: number): void => {
+  if (!activeDownloadController) return
+  if (sessionId !== undefined && activeDownloadSessionId !== sessionId) return
+  canceledByUser = true
+  activeDownloadController.abort()
+}
+
+export const handleUpdateDecision = async(
+  needUpdate: boolean,
+  sessionId?: number
+): Promise<void> => {
+  if (sessionId !== undefined && pendingUpdate && pendingUpdate.sessionId !== sessionId) {
+    // Ignore stale dismiss/confirm callbacks from superseded update prompts.
+    return
+  }
   if (!needUpdate) {
     pendingUpdate = null
     return
@@ -237,9 +329,24 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
   }
 
   busy = true
+  canceledByUser = false
+  const downloadController = new AbortController()
+  activeDownloadController = downloadController
+  activeDownloadSessionId = update.sessionId
+
+  let stalled = false
+  let stallTimer: ReturnType<typeof setTimeout> | null = null
+  const resetStallTimer = (): void => {
+    if (stallTimer) clearTimeout(stallTimer)
+    stallTimer = setTimeout(() => {
+      stalled = true
+      downloadController.abort()
+    }, DOWNLOAD_STALL_TIMEOUT_MS)
+  }
+
   const destDir = path.join(os.tmpdir(), 'md-studio-updates')
   const safeFilename = path.basename(update.installerAsset.name)
-  const destPath = path.join(destDir, safeFilename)
+  const partPath = path.join(destDir, `${safeFilename}.${crypto.randomUUID()}.part`)
 
   try {
     await fs.promises.mkdir(destDir, { recursive: true })
@@ -247,7 +354,8 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
     const initialTotal = Number.isFinite(update.installerAsset.size) && update.installerAsset.size > 0
       ? update.installerAsset.size
       : 0
-    safeSendProgress(activeWin, {
+    broadcast(activeWin, 'mt::UPDATE_PROGRESS', {
+      sessionId: update.sessionId,
       version: update.version,
       percent: initialTotal > 0 ? 0 : null,
       transferred: 0,
@@ -255,10 +363,14 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
       phase: 'downloading'
     })
 
-    const downloadRes = await fetchWithTimeout(
-      update.installerAsset.browser_download_url,
-      DOWNLOAD_TIMEOUT_MS
-    )
+    resetStallTimer()
+    const downloadRes = await net.fetch(update.installerAsset.browser_download_url, {
+      signal: downloadController.signal,
+      headers: {
+        Accept: ACCEPT_BINARY,
+        'User-Agent': 'md-studio-updater'
+      }
+    })
     if (!downloadRes.ok || !downloadRes.body) {
       throw new Error(`下载安装包失败 (HTTP ${downloadRes.status})`)
     }
@@ -270,12 +382,20 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
     let lastEmitTime = Date.now()
 
     const hash = crypto.createHash('sha256')
-    const writeStream = fs.createWriteStream(destPath)
+    const writeStream = fs.createWriteStream(partPath)
+    let streamError: Error | null = null
+    // Attach an error handler immediately so async open/write errors never
+    // become uncaught exceptions in the main process.
+    writeStream.on('error', (err: Error) => {
+      streamError = err
+    })
     const reader = downloadRes.body.getReader()
 
     try {
       while (true) {
+        resetStallTimer()
         const { done, value } = await reader.read()
+        if (streamError) throw streamError
         if (done) break
         if (value) {
           hash.update(value)
@@ -290,7 +410,8 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
             if (nextPercent !== null) {
               lastEmittedPercent = nextPercent
             }
-            safeSendProgress(activeWin, {
+            broadcast(activeWin, 'mt::UPDATE_PROGRESS', {
+              sessionId: update.sessionId,
               version: update.version,
               percent: nextPercent,
               transferred: transferredBytes,
@@ -300,25 +421,57 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
           }
           if (!writeStream.write(value)) {
             await new Promise<void>((resolve, reject) => {
-              writeStream.once('drain', resolve)
-              writeStream.once('error', reject)
+              if (streamError) {
+                reject(streamError)
+                return
+              }
+              const onDrain = (): void => {
+                writeStream.off('error', onError)
+                resolve()
+              }
+              const onError = (err: Error): void => {
+                writeStream.off('drain', onDrain)
+                reject(err)
+              }
+              writeStream.once('drain', onDrain)
+              writeStream.once('error', onError)
             })
           }
         }
       }
       await new Promise<void>((resolve, reject) => {
-        writeStream.end(() => resolve())
-        writeStream.once('error', reject)
+        if (streamError) {
+          reject(streamError)
+          return
+        }
+        const onFinish = (): void => {
+          writeStream.off('error', onError)
+          resolve()
+        }
+        const onError = (err: Error): void => {
+          writeStream.off('finish', onFinish)
+          reject(err)
+        }
+        writeStream.once('finish', onFinish)
+        writeStream.once('error', onError)
+        writeStream.end()
       })
-    } catch (streamErr) {
-      writeStream.destroy()
-      await fs.promises.rm(destPath, { force: true }).catch(() => {})
-      throw streamErr
+    } catch (err) {
+      await reader.cancel().catch(() => {})
+      await closeWriteStream(writeStream)
+      await fs.promises.rm(partPath, { force: true }).catch(() => {})
+      throw err
+    } finally {
+      if (stallTimer) {
+        clearTimeout(stallTimer)
+        stallTimer = null
+      }
     }
 
     // Verify SHA-256 when SHA256SUMS.txt is published alongside the installer.
     if (update.sha256Asset) {
-      safeSendProgress(activeWin, {
+      broadcast(activeWin, 'mt::UPDATE_PROGRESS', {
+        sessionId: update.sessionId,
         version: update.version,
         percent: 100,
         transferred: transferredBytes,
@@ -327,44 +480,65 @@ export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> =>
       })
       const sumRes = await fetchWithTimeout(
         update.sha256Asset.browser_download_url,
-        REQUEST_TIMEOUT_MS
+        REQUEST_TIMEOUT_MS,
+        ACCEPT_TEXT
       )
-      if (sumRes.ok) {
-        const expectedMap = parseSha256Sums(await sumRes.text())
-        const expected = expectedMap.get(update.installerAsset.name)
-        const actual = hash.digest('hex').toLowerCase()
-        if (expected && expected !== actual) {
-          await fs.promises.rm(destPath, { force: true }).catch(() => {})
-          throw new Error('安装包 SHA-256 校验未通过，已取消安装，请重新尝试。')
-        }
+      if (!sumRes.ok) {
+        log.warn(`[updater] failed to fetch SHA256SUMS.txt (HTTP ${sumRes.status})`)
+        await fs.promises.rm(partPath, { force: true }).catch(() => {})
+        throw new Error(`无法获取安装包校验文件 (HTTP ${sumRes.status})，已取消安装，请稍后重试。`)
+      }
+      const expectedMap = parseSha256Sums(await sumRes.text())
+      const expected = expectedMap.get(update.installerAsset.name)
+      if (!expected) {
+        log.warn(`[updater] checksum missing for asset ${update.installerAsset.name} in SHA256SUMS.txt`)
+        await fs.promises.rm(partPath, { force: true }).catch(() => {})
+        throw new Error('校验文件中缺少对应安装包的 SHA-256 记录，已取消安装。')
+      }
+      const actual = hash.digest('hex').toLowerCase()
+      if (expected !== actual) {
+        await fs.promises.rm(partPath, { force: true }).catch(() => {})
+        throw new Error('安装包 SHA-256 校验未通过，已取消安装，请重新尝试。')
       }
     }
 
+    const finalInstallerPath = await promoteInstallerFile(partPath, destDir, safeFilename)
+
     pendingUpdate = null
-    safeSendProgress(activeWin, {
+    broadcast(activeWin, 'mt::UPDATE_PROGRESS', {
+      sessionId: update.sessionId,
       version: update.version,
       percent: 100,
       transferred: transferredBytes,
       total: totalBytes || transferredBytes,
       phase: 'launching'
     })
-    safeSend(
+    broadcast(
       activeWin,
       'mt::UPDATE_DOWNLOADED',
       `新版本 ${update.version} 下载完成，正在启动安装向导（请先保存未保存的文档）…`
     )
 
-    const openErr = await shell.openPath(destPath)
+    const openErr = await shell.openPath(finalInstallerPath)
     if (openErr) {
       throw new Error(`无法启动安装程序：${openErr}`)
     }
   } catch (err) {
-    const msg = err instanceof Error && err.name === 'AbortError'
-      ? '下载更新超时，请稍后重试。'
+    await fs.promises.rm(partPath, { force: true }).catch(() => {})
+    if (canceledByUser) {
+      broadcast(activeWin, 'mt::UPDATE_NOT_AVAILABLE', '已取消更新下载。')
+      return
+    }
+    const msg = stalled || (err instanceof Error && err.name === 'AbortError')
+      ? '下载更新超时（网络连接中断或无响应），请检查网络后重试。'
       : `更新下载失败：${err instanceof Error ? err.message : String(err)}`
     log.error('[updater] download failed:', err)
-    safeSend(activeWin, 'mt::UPDATE_ERROR', msg)
+    broadcast(activeWin, 'mt::UPDATE_ERROR', msg)
   } finally {
+    if (stallTimer) clearTimeout(stallTimer)
+    activeDownloadController = null
+    activeDownloadSessionId = null
+    canceledByUser = false
     busy = false
   }
 }
