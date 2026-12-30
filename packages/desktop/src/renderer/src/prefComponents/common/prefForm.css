@@ -5,13 +5,18 @@
   --tp-input-bg: var(--editorBgColor, #ffffff);
   --tp-text: var(--editorColor, #333333);
   --tp-muted: var(--editorColor50, #777777);
-  --tp-border: #c8c8c8;
-  --tp-select-border: #8c8c8c;
-  --tp-btn-bg: #f5f5f5;
-  --tp-btn-hover: #eaeaea;
-  --tp-accent: #0075ff;
-  --tp-nav-active-bg: #9b9b9b;
-  --tp-nav-active-fg: #ffffff;
+  --tp-border: var(--floatBorderColor, #d0d7de);
+  --tp-select-border: var(--floatBorderColor, #c8cfd6);
+  --tp-btn-bg: var(--buttonBgColor, #f6f8fa);
+  --tp-btn-hover: var(--buttonBgColorHover, #edeff2);
+  --tp-accent: var(--themeColor, #4183c4);
+  --tp-nav-active-bg: rgba(0, 0, 0, 0.065);
+  --tp-nav-active-fg: var(--editorColor, #1f2328);
+}
+
+.dark .pref-container {
+  --tp-nav-active-bg: rgba(255, 255, 255, 0.09);
+  --tp-nav-active-fg: var(--editorColor, #e6edf3);
 }
 
 .tp-page {
@@ -182,10 +187,10 @@
 }
 
 .tp-select {
-  height: 26px;
-  padding: 0 24px 0 8px;
+  height: 28px;
+  padding: 0 24px 0 9px;
   border: 1px solid var(--tp-select-border);
-  border-radius: 2px;
+  border-radius: 5px;
   background-color: var(--tp-input-bg);
   color: var(--tp-text);
   font-size: 13px;
@@ -194,6 +199,7 @@
   width: 100%;
   max-width: 440px;
   outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tp-select.tp-select-sm {
@@ -204,6 +210,7 @@
 
 .tp-select:focus {
   border-color: var(--tp-accent);
+  box-shadow: 0 0 0 2px var(--themeColor20, rgba(65, 131, 196, 0.16));
 }
 
 .tp-select:disabled {
@@ -212,10 +219,10 @@
 }
 
 .tp-input {
-  height: 26px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 9px;
   border: 1px solid var(--tp-border);
-  border-radius: 2px;
+  border-radius: 5px;
   background-color: var(--tp-input-bg);
   color: var(--tp-text);
   font-size: 13px;
@@ -224,6 +231,7 @@
   width: 100%;
   max-width: 440px;
   outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tp-input.tp-input-sm {
@@ -232,6 +240,7 @@
 
 .tp-input:focus {
   border-color: var(--tp-accent);
+  box-shadow: 0 0 0 2px var(--themeColor20, rgba(65, 131, 196, 0.16));
 }
 
 .tp-btn {
@@ -243,7 +252,7 @@
   height: 28px;
   padding: 0 14px;
   border: 1px solid var(--tp-border);
-  border-radius: 2px;
+  border-radius: 5px;
   background: var(--tp-btn-bg);
   color: var(--tp-text);
   font-size: 13px;
@@ -251,12 +260,12 @@
   cursor: pointer;
   white-space: nowrap;
   width: fit-content;
-  transition: background-color 0.1s ease, border-color 0.1s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .tp-btn:hover:not(:disabled) {
   background: var(--tp-btn-hover);
-  border-color: #aaaaaa;
+  border-color: var(--editorColor30, #b8bec5);
 }
 
 .tp-btn:disabled {
@@ -297,7 +306,8 @@
 .tp-preview-box {
   margin: 0;
   padding: 6px 10px;
-  border: 1px solid #888888;
+  border: 1px solid var(--tp-border);
+  border-radius: 5px;
   background: var(--tp-input-bg);
   color: var(--tp-text);
   font-family: Consolas, "Courier New", monospace;
@@ -317,7 +327,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: 5px;
 }
 
 .tp-icon-btn:hover {

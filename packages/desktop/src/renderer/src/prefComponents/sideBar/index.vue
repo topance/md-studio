@@ -116,14 +116,14 @@ onUnmounted(() => {
 
   & .el-input__wrapper {
     background: var(--tp-input-bg, #ffffff);
-    border-radius: 2px;
-    box-shadow: 0 0 0 1px var(--tp-border, #c8c8c8) inset;
-    padding: 0 8px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--tp-border, #d0d7de) inset;
+    padding: 0 9px;
     min-height: 28px;
   }
 
   & .el-input__wrapper.is-focus {
-    box-shadow: 0 0 0 1px var(--tp-accent, #0075ff) inset;
+    box-shadow: 0 0 0 1px var(--tp-accent, #4183c4) inset;
   }
 
   & .el-input__inner {
@@ -168,26 +168,26 @@ onUnmounted(() => {
     text-align: left;
     font-family: inherit;
     width: 100%;
-    height: 34px;
-    font-size: 13.5px;
+    height: 32px;
+    font-size: 13px;
     color: var(--tp-text, #333333);
-    padding: 0 14px;
-    border-radius: 2px;
+    padding: 0 12px;
+    border-radius: 6px;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.08s ease;
+    transition: background-color 0.1s ease, color 0.1s ease;
 
     &:hover:not(.active) {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--sideBarItemHoverBgColor, rgba(0, 0, 0, 0.04));
     }
 
     &.active {
-      background: var(--tp-nav-active-bg, #9b9b9b);
-      color: var(--tp-nav-active-fg, #ffffff);
-      font-weight: 400;
+      background: var(--tp-nav-active-bg, rgba(0, 0, 0, 0.065));
+      color: var(--tp-nav-active-fg, #1f2328);
+      font-weight: 600;
     }
   }
 }
