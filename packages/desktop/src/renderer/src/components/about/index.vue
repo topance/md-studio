@@ -1,47 +1,35 @@
 <template>
-  <div class="about-dialog">
-    <el-dialog
-      v-model="showAboutDialog"
-      :show-close="false"
-      :modal="true"
-      custom-class="ag-dialog-table"
-      width="400px"
-    >
+  <el-dialog
+    v-model="showAboutDialog"
+    :show-close="true"
+    :modal="true"
+    append-to-body
+    align-center
+    class="studio-about-dialog studio-dialog--frameless-header"
+    width="380px"
+  >
+    <div class="about-content">
       <img
-        class="logo"
+        class="about-logo"
         :src="MarkTextLogo"
+        alt="MD Studio"
       >
-      <el-row>
-        <el-col :span="24">
-          <h3 class="title">
-            {{ name }}
-          </h3>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ store.appVersion }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div
-            class="text"
-            style="min-height: auto"
-          >
-            {{ copyright }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ copyrightContributors }}
-          </div>
-        </el-col>
-      </el-row>
-    </el-dialog>
-  </div>
+      <h3 class="about-name">
+        {{ name }}
+      </h3>
+      <div class="about-version">
+        {{ store.appVersion }}
+      </div>
+      <div class="about-meta">
+        <div>{{ copyright }}</div>
+        <div>{{ copyrightContributors }}</div>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useMainStore } from '@/store'
 import bus from '../../bus'
 import MarkTextLogo from '../../assets/images/logo.png'
@@ -50,13 +38,13 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 const name = 'MD Studio'
-const copyright = t('about.copyright', { year: new Date().getFullYear() })
-const copyrightContributors = t('about.copyrightContributors')
+const copyright = computed(() => t('about.copyright', { year: new Date().getFullYear() }))
+const copyrightContributors = computed(() => t('about.copyrightContributors'))
 const showAboutDialog = ref(false)
 
 const store = useMainStore()
 
-const showDialog = () => {
+const showDialog = (): void => {
   showAboutDialog.value = true
   bus.emit('editor-blur')
 }
@@ -71,29 +59,49 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-.about-dialog el-row,
-.about-dialog el-col {
-  display: block;
+.studio-about-dialog .el-dialog__body {
+  padding: 6px 24px 26px !important;
 }
 
-.about-dialog img.logo {
-  width: 80px;
-  height: 80px;
-  display: inherit;
-  margin: 0 auto;
-}
-
-.about-dialog .title,
-.about-dialog .text {
-  min-height: 32px;
+.studio-about-dialog .about-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-.about-dialog .title {
-  color: var(--floatFontColor);
+.studio-about-dialog .about-logo {
+  width: 64px;
+  height: 64px;
+  display: block;
+  margin-bottom: 12px;
 }
 
-.about-dialog .text {
-  color: var(--floatFontColor);
+.studio-about-dialog .about-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--editorColor, #333333);
+}
+
+.studio-about-dialog .about-version {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--editorColor50, #777777);
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+
+.studio-about-dialog .about-meta {
+  margin-top: 16px;
+  padding-top: 14px;
+  width: 100%;
+  border-top: 1px solid var(--editorColor10, #e7eaed);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--editorColor50, #777777);
 }
 </style>

@@ -2,12 +2,16 @@
   <div class="print-settings-dialog">
     <el-dialog
       v-model="showExportSettingsDialog"
-      :show-close="false"
+      :show-close="true"
       :modal="true"
-      custom-class="ag-dialog-table"
-      width="500px"
+      append-to-body
+      align-center
+      class="studio-export-dialog"
+      width="640px"
     >
-      <h3>{{ t('exportSettings.title') }}</h3>
+      <template #header>
+        <span class="el-dialog__title">{{ t('exportSettings.title') }}</span>
+      </template>
       <el-tabs v-model="activeName">
         <el-tab-pane
           :label="t('exportSettings.page.label')"
@@ -269,14 +273,17 @@
           />
         </el-tab-pane>
       </el-tabs>
-      <div class="button-controlls">
-        <button
-          class="button-primary"
+      <template #footer>
+        <el-button @click="showExportSettingsDialog = false">
+          {{ t('common.cancel') }}
+        </el-button>
+        <el-button
+          type="primary"
           @click="handleClicked"
         >
           {{ t('exportSettings.export') }}
-        </button>
-      </div>
+        </el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -585,32 +592,21 @@ const loadThemesFromDisk = async () => {
 }
 </style>
 <style>
-.print-settings-dialog #pane-header .pref-text-box-item .el-input {
+.studio-export-dialog #pane-header .pref-text-box-item .el-input {
   width: 90% !important;
 }
 
-.print-settings-dialog .el-dialog__body {
-  padding: 0 20px 20px 20px;
-}
-.print-settings-dialog .pref-select-item .el-select {
+.studio-export-dialog .pref-select-item .el-select {
   width: 240px;
 }
-.print-settings-dialog .el-tabs__content {
-  max-height: 350px;
+
+.studio-export-dialog .el-tabs__content {
+  max-height: min(380px, calc(82vh - 210px));
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-.print-settings-dialog .el-tabs__content::-webkit-scrollbar:vertical {
+.studio-export-dialog .el-tabs__content::-webkit-scrollbar:vertical {
   width: 5px;
-}
-
-.el-input-number {
-  & div {
-    background: var(--inputBgColor);
-  }
-  & input {
-    border: none !important;
-  }
 }
 </style>

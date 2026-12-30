@@ -1,48 +1,44 @@
 <template>
-  <div class="rename">
-    <el-dialog
-      v-model="showRename"
-      :show-close="false"
-      :modal="true"
-      custom-class="ag-dialog-table"
-      width="410px"
-    >
-      <template #title>
-        <div class="search-wrapper">
-          <div class="input-wrapper input-focus-border">
-            <input
-              ref="search"
-              v-model="tempName"
-              type="text"
-              class="search"
-              :aria-label="t('menu.file.rename')"
-              @keyup.enter="confirm"
-            >
-            <button
-              type="button"
-              class="plain-button"
-              :aria-label="t('menu.file.rename')"
-              @click="confirm"
-            >
-              <el-icon
-                :size="16"
-                class="confirm-icon"
-              >
-                <Check />
-              </el-icon>
-            </button>
-          </div>
-        </div>
-      </template>
-    </el-dialog>
-  </div>
+  <el-dialog
+    v-model="showRename"
+    :show-close="true"
+    :modal="true"
+    append-to-body
+    align-center
+    class="studio-rename-dialog"
+    width="400px"
+  >
+    <template #header>
+      <span class="el-dialog__title">{{ t('menu.file.rename') }}</span>
+    </template>
+    <div class="rename-body">
+      <input
+        ref="search"
+        v-model="tempName"
+        type="text"
+        class="rename-input"
+        :aria-label="t('menu.file.rename')"
+        @keyup.enter="confirm"
+      >
+    </div>
+    <template #footer>
+      <el-button @click="showRename = false">
+        {{ t('common.cancel') }}
+      </el-button>
+      <el-button
+        type="primary"
+        @click="confirm"
+      >
+        {{ t('common.ok') }}
+      </el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import bus from '../../bus'
 import { useEditorStore } from '@/store/editor'
-import { Check } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -55,18 +51,26 @@ const editorStore = useEditorStore()
 
 const filename = computed(() => editorStore.currentFile?.filename ?? '')
 
-const handleRename = () => {
+const handleRename = (): void => {
   showRename.value = true
   tempName.value = filename.value
   nextTick(() => {
-    if (search.value) {
-      search.value.focus()
+    const input = search.value
+    if (!input) return
+    input.focus()
+    const dotIndex = tempName.value.lastIndexOf('.')
+    if (dotIndex > 0) {
+      input.setSelectionRange(0, dotIndex)
+    } else {
+      input.select()
     }
   })
 }
 
-const confirm = () => {
-  editorStore.RENAME(tempName.value)
+const confirm = (): void => {
+  const nextName = tempName.value.trim()
+  if (!nextName) return
+  editorStore.RENAME(nextName)
   showRename.value = false
 }
 
@@ -80,60 +84,27 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-.rename .el-dialog__header {
-  box-sizing: border-box;
-}
-.rename .el-dialog__body {
-  display: none;
-}
-</style>
-
-<style scoped>
-.search-wrapper {
-  margin-top: 8px;
-  z-index: 10000;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 410px;
-  box-sizing: border-box;
+.studio-rename-dialog .rename-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  box-shadow: none;
-  border: none;
-  border-radius: 3px;
-  margin: 0;
-  padding: 0 8px;
+}
 
-  & .input-wrapper {
-    display: flex;
-    width: 100%;
-    border: 1px solid var(--inputBgColor);
-    border-radius: 3px;
-    & input {
-      background: transparent;
-    }
-  }
-}
-.search {
+.studio-rename-dialog .rename-input {
   width: 100%;
-  height: 30px;
-  outline: none;
-  border: none;
-  font-size: 14px;
+  height: 28px;
   padding: 0 8px;
-  margin: 0 10px;
-  color: var(--sideBarColor);
+  box-sizing: border-box;
+  border: 1px solid var(--floatBorderColor, #c8c8c8);
+  border-radius: 3px;
+  background: var(--inputBgColor, #ffffff);
+  color: var(--editorColor, #333333);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
 }
-.search-wrapper svg {
-  margin: 0 5px;
-  width: 30px;
-  height: 30px;
-  color: var(--iconColor);
-  transition: all 0.3s ease-in-out;
-}
-.search-wrapper svg:hover {
-  color: var(--themeColor);
+
+.studio-rename-dialog .rename-input:focus {
+  border-color: var(--themeColor, #4183c4);
+  box-shadow: 0 0 0 2px var(--themeColor20, rgba(65, 131, 196, 0.16));
 }
 </style>

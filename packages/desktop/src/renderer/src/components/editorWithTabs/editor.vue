@@ -33,55 +33,51 @@
     />
     <el-dialog
       v-model="dialogTableVisible"
-      :show-close="isShowClose"
+      :show-close="true"
       :modal="true"
       append-to-body
+      align-center
       class="ag-insert-table-dialog"
-      width="min(454px, 92vw)"
-      center
+      width="400px"
       dir="ltr"
     >
-      <template #title>
-        <div class="dialog-title">
-          {{ t('editor.insertTable.title') }}
-        </div>
+      <template #header>
+        <span class="el-dialog__title">{{ t('editor.insertTable.title') }}</span>
       </template>
-      <el-form
-        :model="tableChecker"
-        :inline="true"
+      <div
+        class="insert-table-grid"
+        @keyup.enter="handleDialogTableConfirm"
       >
-        <el-form-item :label="t('editor.insertTable.rows')">
+        <label class="insert-table-field">
+          <span class="insert-table-label">{{ t('editor.insertTable.rows') }}</span>
           <el-input-number
             ref="rowInput"
             v-model="tableChecker.rows"
-            size="mini"
             controls-position="right"
             :min="1"
             :max="30"
           />
-        </el-form-item>
-        <el-form-item :label="t('editor.insertTable.columns')">
+        </label>
+        <label class="insert-table-field">
+          <span class="insert-table-label">{{ t('editor.insertTable.columns') }}</span>
           <el-input-number
             v-model="tableChecker.columns"
-            size="mini"
             controls-position="right"
             :min="1"
             :max="20"
           />
-        </el-form-item>
-      </el-form>
+        </label>
+      </div>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogTableVisible = false">
-            {{ t('common.cancel') }}
-          </el-button>
-          <el-button
-            type="primary"
-            @click="handleDialogTableConfirm"
-          >
-            {{ t('common.ok') }}
-          </el-button>
-        </div>
+        <el-button @click="dialogTableVisible = false">
+          {{ t('common.cancel') }}
+        </el-button>
+        <el-button
+          type="primary"
+          @click="handleDialogTableConfirm"
+        >
+          {{ t('common.ok') }}
+        </el-button>
       </template>
     </el-dialog>
     <editor-search
@@ -292,7 +288,6 @@ const getSearchSelection = (): string => editor.value?.getSearchSelection() ?? '
 watch(() => commandCenterStore.activeKeybindings, () => {
   editor.value?.refreshShortcutHints()
 })
-const isShowClose = ref(false)
 const dialogTableVisible = ref(false)
 const tableChecker = reactive({
   rows: 4,
@@ -2233,23 +2228,24 @@ onBeforeUnmount(() => {
 }
 
 .ag-insert-table-dialog {
-  & .el-form--inline {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+  & .insert-table-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
-  & .el-form--inline .el-form-item {
-    margin-right: 0;
+  & .insert-table-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  & .insert-table-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--editorColor);
   }
   & .el-input-number {
-    width: 100px;
+    width: 100%;
     min-width: 0;
-  }
-  & .el-button {
-    font-size: 13px;
-    width: 70px;
   }
 }
 
