@@ -4,11 +4,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { app, net, shell, type BrowserWindow } from 'electron'
 import log from 'electron-log'
+import type { UpdateProgressInfo } from '../../shared/types/ipc'
 
 export const UPDATE_REPO = 'topance/md-studio'
 const LATEST_RELEASE_API = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`
 const REQUEST_TIMEOUT_MS = 12_000
 const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000
+const PROGRESS_THROTTLE_MS = 150
 
 export interface ReleaseAsset {
   name: string
@@ -130,7 +132,13 @@ const safeSend = (
   }
 }
 
-const fetchWithTimeout = async (url: string, timeoutMs: number): Promise<Response> => {
+const safeSendProgress = (win: BrowserWindow | null, info: UpdateProgressInfo): void => {
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.webContents.send('mt::UPDATE_PROGRESS', info)
+  }
+}
+
+const fetchWithTimeout = async(url: string, timeoutMs: number): Promise<Response> => {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -150,7 +158,7 @@ let busy = false
 let activeWin: BrowserWindow | null = null
 let pendingUpdate: PendingUpdate | null = null
 
-export const checkForUpdates = async (browserWindow: BrowserWindow | null): Promise<void> => {
+export const checkForUpdates = async(browserWindow: BrowserWindow | null): Promise<void> => {
   if (busy) {
     safeSend(browserWindow, 'mt::UPDATE_NOT_AVAILABLE', '正在检查或下载更新，请稍候…')
     return
@@ -218,7 +226,7 @@ export const checkForUpdates = async (browserWindow: BrowserWindow | null): Prom
   }
 }
 
-export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> => {
+export const handleUpdateDecision = async(needUpdate: boolean): Promise<void> => {
   if (!needUpdate) {
     pendingUpdate = null
     return
@@ -236,11 +244,16 @@ export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> =
   try {
     await fs.promises.mkdir(destDir, { recursive: true })
 
-    safeSend(
-      activeWin,
-      'mt::UPDATE_DOWNLOADED',
-      `正在后台下载 ${update.version} 安装包，下载完成后将自动打开安装程序…`
-    )
+    const initialTotal = Number.isFinite(update.installerAsset.size) && update.installerAsset.size > 0
+      ? update.installerAsset.size
+      : 0
+    safeSendProgress(activeWin, {
+      version: update.version,
+      percent: initialTotal > 0 ? 0 : null,
+      transferred: 0,
+      total: initialTotal,
+      phase: 'downloading'
+    })
 
     const downloadRes = await fetchWithTimeout(
       update.installerAsset.browser_download_url,
@@ -249,6 +262,12 @@ export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> =
     if (!downloadRes.ok || !downloadRes.body) {
       throw new Error(`下载安装包失败 (HTTP ${downloadRes.status})`)
     }
+
+    const headerLength = Number.parseInt(downloadRes.headers.get('content-length') ?? '', 10)
+    const totalBytes = Number.isFinite(headerLength) && headerLength > 0 ? headerLength : initialTotal
+    let transferredBytes = 0
+    let lastEmittedPercent = initialTotal > 0 ? 0 : -1
+    let lastEmitTime = Date.now()
 
     const hash = crypto.createHash('sha256')
     const writeStream = fs.createWriteStream(destPath)
@@ -260,6 +279,25 @@ export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> =
         if (done) break
         if (value) {
           hash.update(value)
+          transferredBytes += value.byteLength
+          const now = Date.now()
+          const nextPercent = totalBytes > 0
+            ? Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
+            : null
+          const percentChanged = nextPercent !== null && nextPercent !== lastEmittedPercent
+          if (percentChanged || now - lastEmitTime >= PROGRESS_THROTTLE_MS) {
+            lastEmitTime = now
+            if (nextPercent !== null) {
+              lastEmittedPercent = nextPercent
+            }
+            safeSendProgress(activeWin, {
+              version: update.version,
+              percent: nextPercent,
+              transferred: transferredBytes,
+              total: totalBytes,
+              phase: 'downloading'
+            })
+          }
           if (!writeStream.write(value)) {
             await new Promise<void>((resolve, reject) => {
               writeStream.once('drain', resolve)
@@ -280,6 +318,13 @@ export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> =
 
     // Verify SHA-256 when SHA256SUMS.txt is published alongside the installer.
     if (update.sha256Asset) {
+      safeSendProgress(activeWin, {
+        version: update.version,
+        percent: 100,
+        transferred: transferredBytes,
+        total: totalBytes || transferredBytes,
+        phase: 'verifying'
+      })
       const sumRes = await fetchWithTimeout(
         update.sha256Asset.browser_download_url,
         REQUEST_TIMEOUT_MS
@@ -296,6 +341,13 @@ export const handleUpdateDecision = async (needUpdate: boolean): Promise<void> =
     }
 
     pendingUpdate = null
+    safeSendProgress(activeWin, {
+      version: update.version,
+      percent: 100,
+      transferred: transferredBytes,
+      total: totalBytes || transferredBytes,
+      phase: 'launching'
+    })
     safeSend(
       activeWin,
       'mt::UPDATE_DOWNLOADED',

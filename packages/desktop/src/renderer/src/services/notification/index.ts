@@ -30,13 +30,19 @@ const createConfirmButton = (onClick: (event?: MouseEvent) => void): VNode =>
     [h(Check)]
   )
 
+export interface NotifyAction {
+  label: string
+  onClick: () => void
+  primary?: boolean
+}
+
 export interface NotifyOptions {
   time?: number
   title?: string
   message?: string
   type?: NotificationType
   showConfirm?: boolean
-  actions?: Array<{ label: string; onClick: () => void }>
+  actions?: NotifyAction[]
 }
 
 interface NotificationService {
@@ -90,10 +96,11 @@ const notification: NotificationService = {
       class: 'mt-notification__text',
       innerHTML: sanitize(message, EXPORT_DOMPURIFY_CONFIG)
     })
+    const hasActions = actions.length > 0
     const confirmButton = showConfirm ? createConfirmButton(confirm) : null
-    const actionButtons = actions.map(action => h('button', {
+    const actionButtons = actions.map((action) => h('button', {
       type: 'button',
-      class: 'plain-button mt-notification__action',
+      class: ['plain-button', 'mt-notification__action', action.primary ? 'is-primary' : ''],
       onClick: (event: MouseEvent) => {
         event.preventDefault()
         event.stopPropagation()
@@ -102,7 +109,14 @@ const notification: NotificationService = {
         handle?.close()
       }
     }, action.label))
-    const body = h('div', { class: 'mt-notification__body' }, [text, ...actionButtons, confirmButton])
+    const actionsRow = hasActions
+      ? h('div', { class: 'mt-notification__actions' }, actionButtons)
+      : null
+    const body = h(
+      'div',
+      { class: ['mt-notification__body', hasActions ? 'has-actions' : ''] },
+      [text, actionsRow, confirmButton]
+    )
 
     handle = ElNotification({
       title,
@@ -118,10 +132,10 @@ const notification: NotificationService = {
         TYPE_CLASS[notificationType],
         showConfirm ? 'mt-confirm' : ''
       ],
-      onClick: () => confirm(),
+      onClick: hasActions ? undefined : () => confirm(),
       // A confirmed notice resolves before its leave transition starts. Every
       // other exit settles the Promise according to whether a decision was made.
-      onClose: () => settle(!showConfirm)
+      onClose: () => settle(!showConfirm && !hasActions)
     })
 
     return promise

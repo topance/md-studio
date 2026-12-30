@@ -35,6 +35,14 @@ export type SaveDocumentResult =
 
 import type { StateIpcInvokeChannels, StateIpcMainEvents } from './applicationState'
 
+export interface UpdateProgressInfo {
+  version: string
+  percent: number | null
+  transferred: number
+  total: number
+  phase: 'downloading' | 'verifying' | 'launching'
+}
+
 export interface SerializedMenuItem {
   path: number[]
   id?: string
@@ -232,6 +240,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::UPDATE_DOWNLOADED': [info?: unknown]
   'mt::UPDATE_ERROR': [error: unknown]
   'mt::UPDATE_NOT_AVAILABLE': [info?: unknown]
+  'mt::UPDATE_PROGRESS': [info: UpdateProgressInfo]
   'mt::about-dialog': []
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []
