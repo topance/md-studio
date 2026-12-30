@@ -126,7 +126,7 @@
 | **编辑器悬浮工具条**（表格栏 `tableBar.vue`、代码块复制 `codeCopy.vue`、Muya `.mu-float-wrapper`） | 统一白底/主题浮层底色、圆角 `5px`、`1px solid var(--floatBorderColor)`、轻柔阴影 `0 3px 12px rgba(0,0,0,0.10)`；按钮 `22px–24px` 高度，圆角 `3px`，悬停淡灰底 |
 | **气泡浮层 Popover**（字数统计、字体选择） | 圆角 `5px`，隐藏或弱化小三角箭头，内边距 `12px 14px`，Key-Value 左右两端对齐，数字使用 `font-variant-numeric: tabular-nums` 防止跳动 |
 | **命令面板（`Ctrl+Shift+P`）** | 宽度 `540px`，居顶偏下 `12vh`，顶部无框/细底线搜索输入（`38px` 高，`14px` 字），结果列表单项 `30px` 高，选中态中性浅灰底（非刺眼纯蓝底），右侧淡灰快捷键胶囊 |
-| **右下角通知 / 更新弹窗（Toast）** | 宽度 `330px`，圆角 `5px`，主题浮层底色 + `1px` 细边框 + **左侧 `3px` 状态色条**（info 蓝 / warn 琥珀 / error 红），摒弃整块彩色底背景；含操作按钮（如「立即更新」「稍后」）时自动设 `duration: 0` 不自动消失，使用标准 `26px` 扁平文字按钮 |
+| **右下角通知 / 更新弹窗（Toast）** | 宽度 `330px`，圆角 `5px`，主题浮层底色 + 统一 `1px` 细边框（无左侧粗色条，仅靠状态图标轻柔区分），摒弃整块彩色底背景；含操作按钮（如「立即更新」「稍后」）时自动设 `duration: 0` 不自动消失，使用标准 `26px` 扁平文字按钮 |
 
 ---
 
@@ -315,6 +315,6 @@
 | 8 | `prefComponents/sections/markdownPage.vue` | 图表选项子弹窗 | 需验证三段式 Header/Footer 与 `prefForm.css` 对齐 | 改为 `MD (500px)` 标准三段式弹窗，内部直接复用 `.tp-kv-row` 控件 |
 | 9 | `prefComponents/sections/appearancePage.vue` | 主题画廊 / 自定义 CSS 弹窗 | 弹窗尺寸与内部按钮间距需统一 | 主题画廊用 `LG (680px)`，自定义 CSS 用 `MD (560px)`，等宽文本域 + 右对齐操作栏 |
 | 10 | `prefComponents/theme/index.vue` | 主题画廊组件 | 卡片边框与悬浮阴影统一 | 卡片统一 `4px` 圆角、`1px solid var(--floatBorderColor)`、选中态 `2px solid var(--themeColor)` |
-| 11 | `services/notification/index.ts` & `index.css` | 通知与更新确认 Toast | 当前 10s 自动关闭、仅小勾图标、旧卡片色块风格 | 改为白底/主题浮层底 + 左侧 `3px` 状态色条 + 明确扁平文字按钮（如「立即更新」「稍后」） |
+| 11 | `services/notification/index.ts` & `index.css` | 通知与更新确认 Toast | 当前 10s 自动关闭、仅小勾图标、旧卡片色块风格 | 改为白底/主题浮层底 + 统一 `1px` 细边框（去掉左侧粗色条）+ 明确扁平文字按钮（如「立即更新」「稍后」） |
 
 > **顺手收益**：统一改造第 2、3 项时，将旧的 `<template #title>` 替换为 Element Plus 3 标准的 `<template #header>`，还能一并消除之前控制台里的全部 `el-dialog title slot deprecated` 警告！
