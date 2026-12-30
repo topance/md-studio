@@ -472,13 +472,18 @@ export class InlineFormatToolbar extends BaseFloat {
         this._clearColorPanelTimer();
         // Query from the float container: `_formatContainer` is replaced by the
         // first snabbdom patch, so it detaches from the tree after render.
-        this.container
-            ?.querySelector<HTMLElement>('li.item.color.mu-color-open')
-            ?.classList
-            .remove('mu-color-open');
+        const openLi = this.container?.querySelector<HTMLElement>('li.item.color.mu-color-open');
+        if (openLi) {
+            openLi.classList.remove('mu-color-open');
+            const panel = openLi.querySelector<HTMLElement>('.mu-color-panel');
+            if (panel) {
+                panel.style.removeProperty('max-height');
+                panel.style.removeProperty('overflow-y');
+            }
+        }
     }
 
-    /** Prefer above the toolbar; drop below when there is no room. */
+    /** Prefer above the toolbar; pick the roomier side and clamp height in short viewports. */
     private _positionColorPanel(li: HTMLElement) {
         if (!li.classList.contains('mu-color-open') || !this.container)
             return;
@@ -488,11 +493,22 @@ export class InlineFormatToolbar extends BaseFloat {
             if (!panel || !this.container)
                 return;
 
-            const spaceAbove = this.container.getBoundingClientRect().top;
-            li.classList.toggle(
-                'mu-color-panel-below',
-                spaceAbove < panel.offsetHeight + 6,
-            );
+            panel.style.removeProperty('max-height');
+            panel.style.removeProperty('overflow-y');
+
+            const rect = this.container.getBoundingClientRect();
+            const spaceAbove = rect.top;
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const naturalHeight = panel.scrollHeight;
+            const placeBelow = spaceAbove < naturalHeight + 12 && spaceBelow > spaceAbove;
+
+            li.classList.toggle('mu-color-panel-below', placeBelow);
+
+            const availableSpace = Math.max(0, (placeBelow ? spaceBelow : spaceAbove) - 14);
+            if (naturalHeight > availableSpace) {
+                panel.style.maxHeight = `${Math.max(96, Math.floor(availableSpace))}px`;
+                panel.style.overflowY = 'auto';
+            }
         });
     }
 

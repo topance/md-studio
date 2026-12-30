@@ -1,7 +1,7 @@
 import type { Middleware, Placement, ReferenceElement } from '@floating-ui/dom';
 import type { Muya } from '../../index';
 import type { IBaseOptions } from '../types';
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import { EVENT_KEYS } from '../../config';
 
 import { isHTMLElement, isKeyboardEvent, noop } from '../../utils';
@@ -80,8 +80,15 @@ abstract class BaseFloat {
         const { floatBox } = this;
 
         const keydownHandler = (event: Event) => {
-            if (isKeyboardEvent(event) && event.key === EVENT_KEYS.Escape)
+            if (
+                this.status
+                && isKeyboardEvent(event)
+                && !event.defaultPrevented
+                && event.key === EVENT_KEYS.Escape
+            ) {
+                event.preventDefault();
                 this.hide();
+            }
         };
 
         /**
@@ -113,6 +120,7 @@ abstract class BaseFloat {
             event.preventDefault();
         });
         eventCenter.attachDOMEvent(domNode, 'keydown', keydownHandler);
+        eventCenter.attachDOMEvent(floatBox!, 'keydown', keydownHandler);
         eventCenter.attachDOMEvent(findScrollContainer(domNode), 'scroll', scrollHandler);
     }
 
@@ -137,6 +145,12 @@ abstract class BaseFloat {
             });
         }
 
+        if (this.container) {
+            this.container.style.removeProperty('max-height');
+            this.container.style.removeProperty('min-height');
+            this.container.style.removeProperty('overflow-y');
+        }
+
         this.cb = noop;
         this._lastScrollTop = null;
 
@@ -146,7 +160,31 @@ abstract class BaseFloat {
     }
 
     protected getPositionMiddleware(): Middleware[] {
-        return [offset(this.options.offsetOptions), flip(), shift({ padding: 8 })];
+        return [
+            offset(this.options.offsetOptions),
+            flip(),
+            shift({ padding: 8, crossAxis: true }),
+            size({
+                padding: 8,
+                apply: ({ availableHeight }) => {
+                    const { container } = this;
+                    if (!container)
+                        return;
+                    const viewportLimit = Math.max(120, window.innerHeight - 16);
+                    const targetHeight = Math.max(120, Math.min(availableHeight, viewportLimit));
+                    if (container.scrollHeight > targetHeight) {
+                        container.style.maxHeight = `${Math.floor(targetHeight)}px`;
+                        container.style.minHeight = '0';
+                        container.style.overflowY = 'auto';
+                    }
+                    else if (container.style.maxHeight) {
+                        container.style.removeProperty('max-height');
+                        container.style.removeProperty('min-height');
+                        container.style.removeProperty('overflow-y');
+                    }
+                },
+            }),
+        ];
     }
 
     // `cb` is a generic "selection made" callback. Concrete floats invoke it

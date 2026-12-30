@@ -3,15 +3,16 @@
 }
 
 .mu-image-selector {
-    width: 500px;
-    min-height: 190px;
-    max-height: 400px;
+    width: min(500px, calc(100vw - 16px));
+    min-height: min(190px, calc(100vh - 16px));
+    max-height: min(400px, calc(100vh - 16px));
+    overflow-y: auto;
 }
 
 .mu-image-selector > div {
     display: flex;
     flex-direction: column;
-    max-height: 400px;
+    max-height: 100%;
 }
 
 .mu-image-selector ul.header {
