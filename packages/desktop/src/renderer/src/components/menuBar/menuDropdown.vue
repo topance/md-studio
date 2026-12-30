@@ -1,127 +1,145 @@
 <template>
-  <ul
-    ref="listRef"
-    class="studio-menu-popup"
-    :class="{ 'has-check-col': useLeftCheckCol, 'is-submenu': isSubmenu }"
-    role="menu"
-    @mousedown.stop
-  >
-    <template
-      v-for="(item, idx) in items"
-      :key="item.path.join('-') + '-' + idx"
+  <Teleport to="body">
+    <ul
+      ref="listRef"
+      class="studio-menu-popup"
+      :class="{ 'has-check-col': useLeftCheckCol, 'is-submenu': isSubmenu }"
+      :style="popupStyle"
+      role="menu"
+      @mousedown.stop
+      @scroll="onListScroll"
     >
-      <li
-        v-if="item.type === 'separator'"
-        class="studio-menu-sep"
-        role="separator"
-      />
-      <li
-        v-else
-        class="studio-menu-item"
-        :class="{
-          disabled: !item.enabled,
-          'has-sub': hasSubmenu(item),
-          open: openSubIndex === idx
-        }"
-        role="menuitem"
-        @mouseenter="onItemEnter(idx, item)"
-        @click.stop="onItemClick(item)"
+      <template
+        v-for="(item, idx) in items"
+        :key="item.path.join('-') + '-' + idx"
       >
-        <span
-          v-if="useLeftCheckCol"
-          class="menu-check"
-          aria-hidden="true"
-        >
-          <svg
-            v-if="item.checked"
-            viewBox="0 0 16 16"
-            width="12"
-            height="12"
-          >
-            <path
-              v-if="item.type === 'radio'"
-              fill="currentColor"
-              d="M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"
-            />
-            <path
-              v-else
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 8.5l3.2 3.2L13 4.8"
-            />
-          </svg>
-        </span>
-        <span class="menu-label">{{ item.label }}</span>
-        <span
-          v-if="!useLeftCheckCol && item.checked"
-          class="menu-check menu-check-right"
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="12"
-            height="12"
-          >
-            <path
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 8.5l3.2 3.2L13 4.8"
-            />
-          </svg>
-        </span>
-        <span
-          v-if="item.accelerator && !hasSubmenu(item)"
-          class="menu-accel"
-        >{{ formatAccelerator(item.accelerator) }}</span>
-        <span
-          v-else-if="hasSubmenu(item)"
-          class="menu-arrow"
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="11"
-            height="11"
-          >
-            <path
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6 3.5L10.5 8 6 12.5"
-            />
-          </svg>
-        </span>
-
-        <menu-dropdown
-          v-if="hasSubmenu(item) && openSubIndex === idx"
-          :items="item.submenu!"
-          :is-submenu="true"
-          @trigger="$emit('trigger', $event)"
+        <li
+          v-if="item.type === 'separator'"
+          class="studio-menu-sep"
+          role="separator"
         />
-      </li>
-    </template>
-  </ul>
+        <li
+          v-else
+          :ref="(el) => setItemRef(idx, el)"
+          class="studio-menu-item"
+          :class="{
+            disabled: !item.enabled,
+            'has-sub': hasSubmenu(item),
+            open: openSubIndex === idx
+          }"
+          role="menuitem"
+          @mouseenter="onItemEnter(idx, item)"
+          @click.stop="onItemClick(item)"
+        >
+          <span
+            v-if="useLeftCheckCol"
+            class="menu-check"
+            aria-hidden="true"
+          >
+            <svg
+              v-if="item.checked"
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+            >
+              <path
+                v-if="item.type === 'radio'"
+                fill="currentColor"
+                d="M8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"
+              />
+              <path
+                v-else
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 8.5l3.2 3.2L13 4.8"
+              />
+            </svg>
+          </span>
+          <span class="menu-label">{{ item.label }}</span>
+          <span
+            v-if="!useLeftCheckCol && item.checked"
+            class="menu-check menu-check-right"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+            >
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 8.5l3.2 3.2L13 4.8"
+              />
+            </svg>
+          </span>
+          <span
+            v-if="item.accelerator && !hasSubmenu(item)"
+            class="menu-accel"
+          >{{ formatAccelerator(item.accelerator) }}</span>
+          <span
+            v-else-if="hasSubmenu(item)"
+            class="menu-arrow"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="11"
+              height="11"
+            >
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 3.5L10.5 8 6 12.5"
+              />
+            </svg>
+          </span>
+
+          <menu-dropdown
+            v-if="hasSubmenu(item) && openSubIndex === idx"
+            :items="item.submenu!"
+            :is-submenu="true"
+            :anchor-el="itemRefs[idx] ?? null"
+            :level="level + 1"
+            :reposition-tick="childRepositionTick"
+            @trigger="$emit('trigger', $event)"
+          />
+        </li>
+      </template>
+    </ul>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, nextTick } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import type { CSSProperties } from 'vue'
 import type { SerializedMenuItem } from '@shared/types/ipc'
 
 defineOptions({ name: 'MenuDropdown' })
 
+const VIEWPORT_MARGIN = 8
+const MIN_MENU_HEIGHT = 120
+
 const props = withDefaults(defineProps<{
   items: SerializedMenuItem[]
   isSubmenu?: boolean
+  anchorEl?: HTMLElement | null
+  level?: number
+  repositionTick?: number
 }>(), {
-  isSubmenu: false
+  isSubmenu: false,
+  anchorEl: null,
+  level: 0,
+  repositionTick: 0
 })
 
 const emit = defineEmits<{
@@ -130,6 +148,18 @@ const emit = defineEmits<{
 
 const openSubIndex = ref<number | null>(null)
 const listRef = ref<HTMLUListElement | null>(null)
+const itemRefs = ref<(HTMLElement | null)[]>([])
+const childRepositionTick = ref(0)
+const positioned = ref(false)
+
+const popupStyle = computed<CSSProperties>(() => ({
+  zIndex: 2000 + props.level,
+  visibility: positioned.value ? 'visible' : 'hidden'
+}))
+
+const setItemRef = (idx: number, el: unknown): void => {
+  itemRefs.value[idx] = el instanceof HTMLElement ? el : null
+}
 
 const useLeftCheckCol = computed(() =>
   props.items.filter((item) => item.type === 'checkbox' || item.type === 'radio').length >= 2
@@ -160,60 +190,123 @@ const onItemClick = (item: SerializedMenuItem): void => {
   emit('trigger', item.path)
 }
 
+const clamp = (value: number, min: number, max: number): number =>
+  Math.max(min, Math.min(value, max))
+
 const adjustPosition = (): void => {
   const el = listRef.value
   if (!el) return
-  el.style.removeProperty('left')
-  el.style.removeProperty('right')
-  el.style.removeProperty('top')
-  el.style.removeProperty('bottom')
+
+  // Reset constraints so getBoundingClientRect reflects the natural menu size.
   el.style.removeProperty('max-height')
   el.style.removeProperty('overflow-y')
-  const rect = el.getBoundingClientRect()
+
   const vw = window.innerWidth
   const vh = window.innerHeight
+  const rect = el.getBoundingClientRect()
+  const menuW = Math.min(rect.width, Math.max(120, vw - VIEWPORT_MARGIN * 2))
+  const menuH = rect.height
+  const anchorRect = props.anchorEl?.getBoundingClientRect() ?? null
+  const maxLeft = Math.max(VIEWPORT_MARGIN, vw - menuW - VIEWPORT_MARGIN)
+
+  let left = VIEWPORT_MARGIN
+  let top = VIEWPORT_MARGIN
+
   if (props.isSubmenu) {
-    if (rect.right > vw - 8) {
-      el.style.left = 'auto'
-      el.style.right = 'calc(100% - 2px)'
+    if (anchorRect) {
+      const rightSideLeft = anchorRect.right - 2
+      const leftSideLeft = anchorRect.left - menuW + 2
+      if (rightSideLeft + menuW <= vw - VIEWPORT_MARGIN) {
+        left = rightSideLeft
+      } else if (leftSideLeft >= VIEWPORT_MARGIN) {
+        left = leftSideLeft
+      } else {
+        const spaceRight = vw - VIEWPORT_MARGIN - rightSideLeft
+        const spaceLeft = anchorRect.left + 2 - VIEWPORT_MARGIN
+        left = spaceRight >= spaceLeft ? maxLeft : VIEWPORT_MARGIN
+      }
+      top = anchorRect.top - 5
     }
-    if (rect.bottom > vh - 8) {
-      const overflow = rect.bottom - (vh - 8)
-      el.style.top = `${Math.max(-rect.top + 8, -overflow - 4)}px`
+
+    const maxViewportH = Math.max(MIN_MENU_HEIGHT, vh - VIEWPORT_MARGIN * 2)
+    const displayH = Math.min(menuH, maxViewportH)
+    if (top + displayH > vh - VIEWPORT_MARGIN) {
+      top = Math.max(VIEWPORT_MARGIN, vh - VIEWPORT_MARGIN - displayH)
+    } else {
+      top = Math.max(VIEWPORT_MARGIN, top)
     }
   } else {
-    if (rect.right > vw - 8) {
-      el.style.left = 'auto'
-      el.style.right = '0'
-    }
-    if (rect.bottom > vh - 8) {
-      el.style.maxHeight = `${Math.max(160, vh - rect.top - 12)}px`
-      el.style.overflowY = 'auto'
-    }
+    left = clamp(anchorRect ? anchorRect.left : VIEWPORT_MARGIN, VIEWPORT_MARGIN, maxLeft)
+    top = anchorRect ? anchorRect.bottom + 2 : VIEWPORT_MARGIN
+    top = Math.max(VIEWPORT_MARGIN, Math.min(top, Math.max(VIEWPORT_MARGIN, vh - MIN_MENU_HEIGHT - VIEWPORT_MARGIN)))
+  }
+
+  const availableH = Math.max(MIN_MENU_HEIGHT, vh - top - VIEWPORT_MARGIN)
+  if (menuH > availableH) {
+    el.style.maxHeight = `${availableH}px`
+    el.style.overflowY = 'auto'
+  }
+
+  el.style.left = `${Math.round(left)}px`
+  el.style.top = `${Math.round(top)}px`
+  positioned.value = true
+
+  if (openSubIndex.value !== null) {
+    childRepositionTick.value++
+  }
+}
+
+const onListScroll = (): void => {
+  if (openSubIndex.value === null) return
+  const listEl = listRef.value
+  const activeItemEl = itemRefs.value[openSubIndex.value]
+  if (!listEl || !activeItemEl) {
+    openSubIndex.value = null
+    return
+  }
+  const listRect = listEl.getBoundingClientRect()
+  const itemRect = activeItemEl.getBoundingClientRect()
+  if (itemRect.bottom <= listRect.top || itemRect.top >= listRect.bottom) {
+    openSubIndex.value = null
+  } else {
+    childRepositionTick.value++
   }
 }
 
 watch(() => props.items, () => {
   openSubIndex.value = null
+  itemRefs.value = []
+  positioned.value = false
+  nextTick(adjustPosition)
+})
+
+watch(() => [props.anchorEl, props.repositionTick], () => {
   nextTick(adjustPosition)
 })
 
 onMounted(() => {
   nextTick(adjustPosition)
+  window.addEventListener('resize', adjustPosition)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', adjustPosition)
 })
 </script>
 
-<style scoped>
+<style>
 .studio-menu-popup {
-  position: absolute;
-  top: 100%;
+  position: fixed;
+  top: 0;
   left: 0;
   z-index: 2000;
+  box-sizing: border-box;
   min-width: 210px;
-  max-width: 340px;
-  margin: 2px 0 0;
+  max-width: min(340px, calc(100vw - 16px));
+  margin: 0;
   padding: 4px 0;
   list-style: none;
+  overflow-x: hidden;
   background: var(--floatBgColor, #ffffff);
   border: 1px solid var(--floatBorderColor, rgba(0, 0, 0, 0.12));
   border-radius: 6px;
@@ -224,19 +317,13 @@ onMounted(() => {
   user-select: none;
 }
 
-.studio-menu-popup.is-submenu {
-  top: -5px;
-  left: calc(100% - 2px);
-  margin-top: 0;
-}
-
-.studio-menu-sep {
+.studio-menu-popup .studio-menu-sep {
   height: 1px;
   margin: 4px 0;
   background: var(--editorColor10, rgba(0, 0, 0, 0.09));
 }
 
-.studio-menu-item {
+.studio-menu-popup .studio-menu-item {
   position: relative;
   display: flex;
   align-items: center;
@@ -252,17 +339,17 @@ onMounted(() => {
   padding-left: 8px;
 }
 
-.studio-menu-item:hover:not(.disabled),
-.studio-menu-item.open:not(.disabled) {
+.studio-menu-popup .studio-menu-item:hover:not(.disabled),
+.studio-menu-popup .studio-menu-item.open:not(.disabled) {
   background: var(--floatHoverColor, rgba(0, 0, 0, 0.06));
 }
 
-.studio-menu-item.disabled {
+.studio-menu-popup .studio-menu-item.disabled {
   opacity: 0.42;
   cursor: default;
 }
 
-.menu-check {
+.studio-menu-popup .menu-check {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -272,14 +359,14 @@ onMounted(() => {
   color: var(--themeColor, #4183c4);
 }
 
-.menu-label {
+.studio-menu-popup .menu-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.menu-accel {
+.studio-menu-popup .menu-accel {
   margin-left: 20px;
   flex-shrink: 0;
   font-size: 12px;
@@ -287,7 +374,7 @@ onMounted(() => {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.menu-arrow {
+.studio-menu-popup .menu-arrow {
   margin-left: 16px;
   flex-shrink: 0;
   display: inline-flex;

@@ -5,6 +5,7 @@
     class="studio-menubar"
     role="menubar"
     aria-label="Application Menu"
+    @scroll="onBarScroll"
   >
     <div
       v-for="(top, idx) in menuItems"
@@ -13,6 +14,7 @@
       :class="{ active: activeIndex === idx }"
     >
       <button
+        :ref="(el) => setTriggerRef(idx, el)"
         type="button"
         class="menubar-trigger"
         role="menuitem"
@@ -26,6 +28,7 @@
       <menu-dropdown
         v-if="activeIndex === idx && top.submenu && top.submenu.length > 0"
         :items="top.submenu"
+        :anchor-el="triggerRefs[idx] ?? null"
         @trigger="handleTrigger"
       />
     </div>
@@ -47,6 +50,11 @@ const visible = computed(() => !isMac && titleBarStyle.value === 'native')
 const menuItems = ref<SerializedMenuItem[]>([])
 const activeIndex = ref<number | null>(null)
 const barRef = ref<HTMLElement | null>(null)
+const triggerRefs = ref<(HTMLElement | null)[]>([])
+
+const setTriggerRef = (idx: number, el: unknown): void => {
+  triggerRefs.value[idx] = el instanceof HTMLElement ? el : null
+}
 
 let removeMenuListener: (() => void) | null = null
 let toggleSeq = 0
@@ -88,6 +96,7 @@ const onGlobalMouseDown = (event: MouseEvent): void => {
   if (activeIndex.value === null) return
   const target = event.target as Node | null
   if (barRef.value && target && barRef.value.contains(target)) return
+  if (target instanceof Element && target.closest('.studio-menu-popup')) return
   toggleSeq++
   activeIndex.value = null
 }
@@ -101,6 +110,12 @@ const onGlobalKeyDown = (event: KeyboardEvent): void => {
 }
 
 const onWindowBlur = (): void => {
+  toggleSeq++
+  activeIndex.value = null
+}
+
+const onBarScroll = (): void => {
+  if (activeIndex.value === null) return
   toggleSeq++
   activeIndex.value = null
 }
@@ -133,6 +148,9 @@ onUnmounted(() => {
   height: 23px;
   padding: 0 4px;
   gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   background: var(--editorBgColor, #ffffff);
   border-bottom: none;
   color: var(--editorColor, #333333);
@@ -141,8 +159,13 @@ onUnmounted(() => {
   box-sizing: border-box;
 }
 
+.studio-menubar::-webkit-scrollbar {
+  display: none;
+}
+
 .menubar-entry {
   position: relative;
+  flex-shrink: 0;
   height: 100%;
   display: flex;
   align-items: center;
@@ -161,6 +184,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   line-height: 1;
+  white-space: nowrap;
   transition: background-color 0.08s ease;
 }
 
