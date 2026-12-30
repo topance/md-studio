@@ -159,6 +159,11 @@ onMounted(() => {
       box-sizing: border-box;
       overflow: auto;
     }
+    @media (max-width: 640px) {
+      & .pref-setting {
+        padding: 20px 18px 36px 18px;
+      }
+    }
     & span,
     & div,
     & h1,

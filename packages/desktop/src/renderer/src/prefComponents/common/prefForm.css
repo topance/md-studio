@@ -1,4 +1,4 @@
-/* 1:1 Typora Windows Preferences Form System */
+/* Preferences form layout and controls */
 .pref-container {
   --tp-bg: var(--sideBarBgColor, #fafafa);
   --tp-panel-bg: var(--itemBgColor, #ececec);
@@ -322,4 +322,24 @@
 
 .tp-icon-btn:hover {
   background: rgba(0, 0, 0, 0.07);
+}
+
+/* Collapse two-column rows into a single column when the settings pane is narrow
+   so right-column selects and inputs never shrink to zero width. */
+@container (max-width: 500px) {
+  .tp-row,
+  .tp-kv-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .tp-left {
+    padding-top: 0;
+  }
+
+  .tp-preview-box {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
