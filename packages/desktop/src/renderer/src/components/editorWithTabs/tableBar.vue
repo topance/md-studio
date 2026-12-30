@@ -153,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Muya } from '@muyajs/core'
 
 interface TableCellLike {
@@ -238,7 +238,7 @@ const findActiveTableCell = (): { cell: TableCellLike; tableEl: HTMLTableElement
   return null
 }
 
-const positionBar = (root: HTMLElement, tableEl: HTMLTableElement): void => {
+const positionBar = (root: HTMLElement, tableEl: HTMLTableElement, remeasure = true): void => {
   const wrapperRect = getWrapperEl(root).getBoundingClientRect()
   const tableRect = tableEl.getBoundingClientRect()
 
@@ -247,11 +247,23 @@ const positionBar = (root: HTMLElement, tableEl: HTMLTableElement): void => {
     return
   }
 
-  const barWidth = barRef.value?.offsetWidth || 410
-  const desiredTop = tableRect.top - wrapperRect.top - 34
+  const wasVisible = visible.value
+  const barWidth = barRef.value?.offsetWidth || Math.min(410, Math.max(0, wrapperRect.width - 24))
+  const barHeight = barRef.value?.offsetHeight || 28
+  const desiredTop = tableRect.top - wrapperRect.top - (barHeight + 6)
   topPx.value = Math.max(6, desiredTop)
   leftPx.value = Math.max(12, Math.min(tableRect.left - wrapperRect.left, Math.max(12, wrapperRect.width - barWidth - 12)))
   visible.value = true
+
+  if (!wasVisible && remeasure) {
+    nextTick(() => {
+      if (!visible.value || activeTableEl !== tableEl || !tableEl.isConnected) return
+      const liveRoot = getEditorRoot()
+      if (liveRoot) {
+        positionBar(liveRoot, tableEl, false)
+      }
+    })
+  }
 }
 
 const syncPosition = (): void => {
@@ -430,11 +442,14 @@ onBeforeUnmount(() => {
 .studio-table-bar {
   position: absolute;
   z-index: 40;
+  box-sizing: border-box;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  height: 28px;
-  padding: 0 6px;
+  max-width: calc(100% - 24px);
+  min-height: 28px;
+  padding: 2px 6px;
   background: var(--floatBgColor, #ffffff);
   border: 1px solid var(--floatBorderColor, #e1e4e8);
   border-radius: 5px;

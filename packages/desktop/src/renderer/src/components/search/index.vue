@@ -459,10 +459,11 @@ const replace = (isSingle = true) => {
 <style scoped>
 .search-bar {
   position: absolute;
-  width: 448px;
+  box-sizing: border-box;
+  width: min(448px, calc(100% - 24px));
   padding: 6px 8px;
   top: 8px;
-  right: 22px;
+  right: 12px;
   border-radius: 6px;
   border: 1px solid var(--floatBorderColor);
   z-index: 999;

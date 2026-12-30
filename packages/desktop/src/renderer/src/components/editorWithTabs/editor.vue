@@ -35,8 +35,9 @@
       v-model="dialogTableVisible"
       :show-close="isShowClose"
       :modal="true"
+      append-to-body
       class="ag-insert-table-dialog"
-      width="454px"
+      width="min(454px, 92vw)"
       center
       dir="ltr"
     >
@@ -2234,9 +2235,10 @@ onBeforeUnmount(() => {
 .ag-insert-table-dialog {
   & .el-form--inline {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
   & .el-form--inline .el-form-item {
     margin-right: 0;

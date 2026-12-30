@@ -4,8 +4,9 @@
       v-model="showCommandPalette"
       :show-close="false"
       :modal="true"
-      custom-class="ag-dialog-table"
-      width="500px"
+      top="min(10vh, 36px)"
+      class="ag-dialog-table"
+      width="min(500px, calc(100vw - 24px))"
       @close="handleDialogClose"
     >
       <template #title>
@@ -419,7 +420,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 500px;
+  width: min(500px, calc(100vw - 24px));
   height: auto;
   top: 0;
   left: 50%;
@@ -466,7 +467,7 @@ ul.commands {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: 300px;
+  max-height: min(300px, calc(100vh - 110px));
   padding: 0;
   margin: 8px 0 0 0;
   box-sizing: border-box;

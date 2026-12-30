@@ -133,7 +133,10 @@ onMounted(() => {
     const mouseUpHandler = (): void => {
       document.removeEventListener('mousemove', mouseMoveHandler, false)
       document.removeEventListener('mouseup', mouseUpHandler, false)
-      layoutStore.SET_SIDE_BAR_WIDTH(currentSideBarWidth)
+      const clampedWidth = Math.min(layoutStore.sideBarMaximumWidth, Math.max(200, currentSideBarWidth))
+      currentSideBarWidth = clampedWidth
+      sideBarViewWidth.value = clampedWidth
+      layoutStore.SET_SIDE_BAR_WIDTH(clampedWidth)
     }
 
     const mouseMoveHandler = (event: MouseEvent): void => {
@@ -144,7 +147,8 @@ onMounted(() => {
 
     const mouseDownHandler = (event: MouseEvent): void => {
       startX = event.clientX
-      startWidth = +sideBarWidth.value
+      startWidth = finalSideBarWidth.value
+      currentSideBarWidth = startWidth
       document.addEventListener('mousemove', mouseMoveHandler, false)
       document.addEventListener('mouseup', mouseUpHandler, false)
     }

@@ -398,6 +398,9 @@ watch(
 
 <style>
 .document-statistics-popover.el-popover.el-popper {
+  box-sizing: border-box;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   padding: 18px;
   border: 1px solid var(--floatBorderColor);
   border-radius: 14px;
