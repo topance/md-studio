@@ -452,8 +452,8 @@ onBeforeUnmount(() => {
   padding: 2px 6px;
   background: var(--floatBgColor, #ffffff);
   border: 1px solid var(--floatBorderColor, #e1e4e8);
-  border-radius: 5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+  border-radius: 7px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
   color: var(--editorColor, #333333);
   font-size: 12px;
   user-select: none;

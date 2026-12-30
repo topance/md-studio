@@ -166,7 +166,7 @@ const toggleSourceCode = (): void => {
   justify-content: center;
   width: 24px;
   height: 22px;
-  border-radius: 3px;
+  border-radius: 5px;
   color: var(--editorColor40);
   transition: color 0.14s ease, background-color 0.14s ease;
 }
@@ -206,7 +206,7 @@ const toggleSourceCode = (): void => {
   padding: 0 6px;
   font-size: 11.5px;
   color: var(--editorColor40);
-  border-radius: 3px;
+  border-radius: 5px;
 }
 
 .status-right :deep(.document-statistics-trigger:hover) {

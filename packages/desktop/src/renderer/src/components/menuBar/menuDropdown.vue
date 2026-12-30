@@ -304,31 +304,37 @@ onUnmounted(() => {
   min-width: 210px;
   max-width: min(340px, calc(100vw - 16px));
   margin: 0;
-  padding: 4px 0;
+  padding: 5px 0;
   list-style: none;
   overflow-x: hidden;
   background: var(--floatBgColor, #ffffff);
-  border: 1px solid var(--floatBorderColor, rgba(0, 0, 0, 0.12));
-  border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), 0 1px 4px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--floatBorderColor, rgba(0, 0, 0, 0.1));
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
   color: var(--editorColor, #333333);
   font-size: 13px;
   line-height: 1.4;
   user-select: none;
 }
 
+.dark .studio-menu-popup {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
 .studio-menu-popup .studio-menu-sep {
   height: 1px;
-  margin: 4px 0;
-  background: var(--editorColor10, rgba(0, 0, 0, 0.09));
+  margin: 4px 10px;
+  background: var(--editorColor10, rgba(0, 0, 0, 0.08));
 }
 
 .studio-menu-popup .studio-menu-item {
   position: relative;
   display: flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
+  height: 27px;
+  margin: 0 4px;
+  padding: 0 10px;
+  border-radius: 5px;
   gap: 8px;
   cursor: pointer;
   white-space: nowrap;
@@ -336,7 +342,7 @@ onUnmounted(() => {
 }
 
 .studio-menu-popup.has-check-col .studio-menu-item {
-  padding-left: 8px;
+  padding-left: 7px;
 }
 
 .studio-menu-popup .studio-menu-item:hover:not(.disabled),

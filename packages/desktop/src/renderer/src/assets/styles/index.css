@@ -107,25 +107,29 @@
 }
 
 ::-webkit-scrollbar:vertical {
-  width: 7px;
+  width: 9px;
 }
 
 ::-webkit-scrollbar:horizontal {
-  height: 7px;
+  height: 9px;
 }
 
 .document-body .editor-component::-webkit-scrollbar:vertical,
 .document-body .source-code::-webkit-scrollbar:vertical {
-  width: 7px;
+  width: 9px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--editorColor30);
-  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.28);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--editorColor50);
+  background: rgba(128, 128, 128, 0.48);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 :focus {
@@ -191,9 +195,10 @@ body {
 
 .el-tooltip__popper {
   background: var(--floatBgColor);
-  color: var(--sideBarColor);
-  box-shadow: 0 4px 8px 0 var(--floatBorderColor);
-  border: solid 1px var(--floatBorderColor);
+  color: var(--editorColor);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--floatBorderColor);
 }
 
 .el-tooltip__popper[data-popper-placement^='left'] .popper__arrow {

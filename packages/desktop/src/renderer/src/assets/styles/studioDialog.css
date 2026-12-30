@@ -17,13 +17,13 @@
 .el-dialog {
   --el-dialog-bg-color: var(--floatBgColor, #ffffff);
   --el-dialog-title-font-size: 14px;
-  --el-dialog-border-radius: 5px;
+  --el-dialog-border-radius: 8px;
   --el-dialog-padding-primary: 0;
-  --el-dialog-box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --el-dialog-box-shadow: 0 14px 38px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
   background: var(--floatBgColor, #ffffff) !important;
   border: 1px solid var(--floatBorderColor, #d0d7de) !important;
-  border-radius: 5px !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06) !important;
   padding: 0 !important;
   color: var(--editorColor, #333333);
   overflow: hidden;
@@ -31,7 +31,7 @@
 }
 
 .dark .el-dialog {
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25) !important;
 }
 
 .el-dialog__header {
@@ -63,7 +63,7 @@
   width: 24px !important;
   height: 24px !important;
   flex-shrink: 0;
-  border-radius: 3px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -113,7 +113,7 @@
 .el-dialog .el-button {
   height: 28px !important;
   padding: 0 14px !important;
-  border-radius: 3px !important;
+  border-radius: 5px !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   line-height: 1 !important;
@@ -150,7 +150,7 @@
 .el-dialog .el-select__wrapper {
   min-height: 28px !important;
   height: 28px !important;
-  border-radius: 3px !important;
+  border-radius: 5px !important;
   background: var(--inputBgColor, #ffffff) !important;
   box-shadow: 0 0 0 1px var(--floatBorderColor, #c8c8c8) inset !important;
   font-size: 13px !important;
@@ -204,16 +204,27 @@
   background-color: var(--editorColor10, #e7eaed) !important;
 }
 
-/* 5. Unified Popover card */
-.el-popover.el-popper {
+/* 5. Unified Popover, dropdown poppers, and tooltips */
+.el-popover.el-popper,
+.el-select__popper.el-popper,
+.el-autocomplete__popper.el-popper {
   background: var(--floatBgColor, #ffffff) !important;
   border: 1px solid var(--floatBorderColor, #d0d7de) !important;
-  border-radius: 5px !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06) !important;
   color: var(--editorColor, #333333) !important;
   font-size: 12.5px !important;
 }
 
-.dark .el-popover.el-popper {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+.dark .el-popover.el-popper,
+.dark .el-select__popper.el-popper,
+.dark .el-autocomplete__popper.el-popper {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+.el-popper.is-dark {
+  border-radius: 6px !important;
+  padding: 5px 9px !important;
+  font-size: 12px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18) !important;
 }

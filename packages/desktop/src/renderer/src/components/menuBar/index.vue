@@ -178,8 +178,8 @@ onUnmounted(() => {
   color: inherit;
   font: inherit;
   height: 20px;
-  padding: 0 7px;
-  border-radius: 3px;
+  padding: 0 8px;
+  border-radius: 5px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;

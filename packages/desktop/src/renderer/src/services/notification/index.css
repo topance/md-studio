@@ -1,6 +1,6 @@
 .el-notification.mt-notification {
   --el-notification-width: 330px;
-  --el-notification-radius: 5px;
+  --el-notification-radius: 8px;
   --el-notification-title-font-size: 13px;
   --el-notification-content-font-size: 12.5px;
   --el-notification-group-margin-right: 0;
@@ -10,12 +10,12 @@
   background-color: var(--floatBgColor, #ffffff);
   color: var(--editorColor, #333333);
   border: 1px solid var(--floatBorderColor, #d0d7de);
-  border-radius: 5px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .dark .el-notification.mt-notification {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .el-notification.mt-notification .el-notification__title {
@@ -33,10 +33,10 @@
 }
 
 .el-notification.mt-notification .el-notification__icon {
-  font-size: 16px;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
+  font-size: 15px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
   background: transparent;
   padding: 0;
 }
@@ -46,7 +46,7 @@
   right: 10px;
   width: 22px;
   height: 22px;
-  border-radius: 3px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +123,7 @@
   justify-content: center;
   height: 26px;
   padding: 0 11px;
-  border-radius: 3px;
+  border-radius: 5px;
   border: var(--buttonBorder, 1px solid #c8c8c8);
   background: var(--buttonBgColor, #f5f5f5);
   color: var(--buttonFontColor, #333333);

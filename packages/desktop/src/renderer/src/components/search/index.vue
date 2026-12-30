@@ -464,10 +464,10 @@ const replace = (isSingle = true) => {
   padding: 6px 8px;
   top: 8px;
   right: 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--floatBorderColor);
   z-index: 999;
-  box-shadow: var(--floatShadow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.11), 0 1px 4px rgba(0, 0, 0, 0.05);
   background: var(--floatBgColor);
   display: flex;
   flex-direction: row;
@@ -533,18 +533,19 @@ const replace = (isSingle = true) => {
   outline: none;
   cursor: pointer;
   box-sizing: border-box;
-  height: 28px;
-  width: 28px;
+  height: 26px;
+  width: 26px;
   text-align: center;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 500;
-  border-radius: 4px;
+  border-radius: 5px;
   color: var(--sideBarIconColor);
-  border: 1px solid var(--floatBorderColor);
-  background: var(--editorBgColor);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.12s ease, color 0.12s ease;
   &.left {
     margin-right: 0;
   }
@@ -573,7 +574,7 @@ const replace = (isSingle = true) => {
   position: relative;
   border: 1px solid var(--floatBorderColor);
   background: var(--editorBgColor);
-  border-radius: 4px;
+  border-radius: 5px;
   overflow: visible;
   transition: border-color 0.15s ease;
 }

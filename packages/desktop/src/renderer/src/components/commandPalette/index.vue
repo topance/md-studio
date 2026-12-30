@@ -431,8 +431,8 @@ onBeforeUnmount(() => {
   color: var(--editorColor, #333333);
   background: var(--floatBgColor, #ffffff);
   border: 1px solid var(--floatBorderColor, #d0d7de);
-  border-radius: 5px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
   z-index: 10000;
 }
 .input-wrapper {
@@ -493,7 +493,7 @@ ul.commands li {
   max-width: 100%;
   height: 30px;
   padding: 0 10px;
-  border-radius: 3px;
+  border-radius: 5px;
   font-size: 13px;
   line-height: 30px;
   text-overflow: ellipsis;

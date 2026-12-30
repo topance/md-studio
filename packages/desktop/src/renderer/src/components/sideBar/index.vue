@@ -189,7 +189,7 @@ const returnToFiles = (): void => {
   color: var(--sideBarColor);
   user-select: none;
   background: var(--sideBarBgColor);
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid var(--editorColor10);
 }
 
 .side-bar.has-top-offset {
@@ -231,12 +231,12 @@ const returnToFiles = (): void => {
 .sidebar-tab-btn.active::after {
   content: '';
   position: absolute;
-  left: 14%;
-  right: 14%;
+  left: 18%;
+  right: 18%;
   bottom: 0;
-  height: 2.5px;
+  height: 2px;
   background: var(--sideBarTitleColor);
-  border-radius: 1px;
+  border-radius: 999px;
 }
 
 .sidebar-content {
@@ -278,7 +278,7 @@ const returnToFiles = (): void => {
 .hover-tool-btn {
   width: 24px;
   height: 24px;
-  border-radius: 3px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

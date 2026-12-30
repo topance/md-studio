@@ -92,10 +92,10 @@ onBeforeUnmount(() => {
 .studio-rename-dialog .rename-input {
   width: 100%;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 9px;
   box-sizing: border-box;
   border: 1px solid var(--floatBorderColor, #c8c8c8);
-  border-radius: 3px;
+  border-radius: 5px;
   background: var(--inputBgColor, #ffffff);
   color: var(--editorColor, #333333);
   font-size: 13px;

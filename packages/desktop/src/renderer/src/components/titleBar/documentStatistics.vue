@@ -403,9 +403,9 @@ watch(
   overflow-y: auto;
   padding: 12px 14px;
   border: 1px solid var(--floatBorderColor, #d0d7de);
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--floatBgColor, #ffffff);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
   color: var(--editorColor, #333333);
 }
 </style>
