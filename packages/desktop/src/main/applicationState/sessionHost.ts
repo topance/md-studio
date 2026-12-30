@@ -1336,6 +1336,7 @@ export class SessionHost {
       native.webContents.send('mt::show-notification', {
         title: t('sideBar.tree.sessionSaveFailed'),
         type: 'error',
+        time: 0,
         message: 'Keep this window open and save your documents before quitting.'
       })
   }

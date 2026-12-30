@@ -42,6 +42,7 @@ export interface NotifyOptions {
   message?: string
   type?: NotificationType
   showConfirm?: boolean
+  confirmLabel?: string
   actions?: NotifyAction[]
 }
 
@@ -57,14 +58,18 @@ const notification: NotificationService = {
     ElNotification.closeAll()
   },
   notify({
-    time = 10000,
+    time,
     title = '',
     message = '',
     type = 'primary',
     showConfirm = false,
+    confirmLabel,
     actions = []
   }: NotifyOptions): Promise<void> {
     const notificationType = TYPE_CLASS[type] ? type : 'primary'
+    const resolvedTime = time !== undefined
+      ? time
+      : (showConfirm || actions.length > 0 ? 0 : 10000)
     let handle: NotificationHandle | null = null
     let settled = false
     let resolveNotice: (() => void) | undefined
@@ -96,8 +101,14 @@ const notification: NotificationService = {
       class: 'mt-notification__text',
       innerHTML: sanitize(message, EXPORT_DOMPURIFY_CONFIG)
     })
-    const hasActions = actions.length > 0
-    const confirmButton = showConfirm ? createConfirmButton(confirm) : null
+    const labeledConfirm = showConfirm && confirmLabel
+      ? h('button', {
+        type: 'button',
+        class: ['plain-button', 'mt-notification__action', 'is-primary'],
+        onClick: confirm
+      }, confirmLabel)
+      : null
+    const confirmButton = showConfirm && !labeledConfirm ? createConfirmButton(confirm) : null
     const actionButtons = actions.map((action) => h('button', {
       type: 'button',
       class: ['plain-button', 'mt-notification__action', action.primary ? 'is-primary' : ''],
@@ -109,12 +120,14 @@ const notification: NotificationService = {
         handle?.close()
       }
     }, action.label))
-    const actionsRow = hasActions
-      ? h('div', { class: 'mt-notification__actions' }, actionButtons)
+    const rowButtons = labeledConfirm ? [labeledConfirm, ...actionButtons] : actionButtons
+    const hasActionRow = rowButtons.length > 0
+    const actionsRow = hasActionRow
+      ? h('div', { class: 'mt-notification__actions' }, rowButtons)
       : null
     const body = h(
       'div',
-      { class: ['mt-notification__body', hasActions ? 'has-actions' : ''] },
+      { class: ['mt-notification__body', hasActionRow ? 'has-actions' : ''] },
       [text, actionsRow, confirmButton]
     )
 
@@ -122,7 +135,7 @@ const notification: NotificationService = {
       title,
       message: () => body,
       type: notificationType,
-      duration: typeof time === 'number' && time > 0 ? time : 0,
+      duration: typeof resolvedTime === 'number' && resolvedTime > 0 ? resolvedTime : 0,
       position: 'bottom-right',
       showClose: true,
       pauseOnHover: true,
@@ -132,10 +145,9 @@ const notification: NotificationService = {
         TYPE_CLASS[notificationType],
         showConfirm ? 'mt-confirm' : ''
       ],
-      onClick: hasActions ? undefined : () => confirm(),
       // A confirmed notice resolves before its leave transition starts. Every
       // other exit settles the Promise according to whether a decision was made.
-      onClose: () => settle(!showConfirm && !hasActions)
+      onClose: () => settle(!showConfirm && !hasActionRow)
     })
 
     return promise

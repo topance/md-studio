@@ -259,7 +259,9 @@ const save = async (format: ExportFormat) => {
         message: t('store.editor.exportSuccessMessage', {
           name: window.path.basename(filePath)
         }),
-        showConfirm: true
+        showConfirm: true,
+        confirmLabel: t('contextMenu.sideBar.showInFolder'),
+        time: 15000
       })
       .then(() => {
         window.electron.shell.showItemInFolder(filePath)

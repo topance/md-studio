@@ -19,14 +19,16 @@ export const useNotificationStore = defineStore('notification', () => {
     window.electron.ipcRenderer.on('mt::pandoc-not-exists', async(_e, opts) => {
       // Preserve custom notification titles and messages from main.
       const options: NotifyOptions = Object.assign({ ...DEFAULT_OPTS }, opts as Partial<NotifyOptions>, {
-        showConfirm: true
+        showConfirm: true,
+        confirmLabel: 'Pandoc',
+        time: 0
       })
       // Dismissing the notice rejects; only the confirm button means "yes".
       const confirmed = await notice
         .notify(options)
         .then(() => true)
         .catch(() => false)
-      if (confirmed) window.electron.shell.openExternal('http://pandoc.org')
+      if (confirmed) window.electron.shell.openExternal('https://pandoc.org/installing.html')
     })
   }
 

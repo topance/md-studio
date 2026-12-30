@@ -40,7 +40,7 @@ describe('useEditorStore SHOW_IMAGE_DELETION_URL', () => {
     ;(notice.notify as ReturnType<typeof vi.fn>).mockResolvedValue(undefined)
   })
 
-  it('notifies with a confirm toast pinned for 20s carrying the deletion URL', () => {
+  it('notifies with a persistent confirm toast carrying the deletion URL', () => {
     const store = useEditorStore()
     const url = 'https://imgur.example/delete/abc123'
 
@@ -48,7 +48,7 @@ describe('useEditorStore SHOW_IMAGE_DELETION_URL', () => {
 
     expect(notice.notify).toHaveBeenCalledTimes(1)
     expect(notice.notify).toHaveBeenCalledWith(
-      expect.objectContaining({ showConfirm: true, time: 20000 })
+      expect.objectContaining({ showConfirm: true, time: 0 })
     )
     const opts = (notice.notify as ReturnType<typeof vi.fn>).mock.calls[0][0]
     expect(typeof opts.title).toBe('string')

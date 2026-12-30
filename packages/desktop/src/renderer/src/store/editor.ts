@@ -5,6 +5,7 @@ import bus from '../bus'
 import { getUniqueId, deepClone } from '../util'
 import listToTree, { type ListItem, type TreeNode } from '../util/listToTree'
 import { createDocumentState } from './help'
+import { ElNotification, type NotificationHandle } from 'element-plus'
 import notice from '../services/notification'
 import {
   FileEncodingCommand,
@@ -516,7 +517,8 @@ export const useEditorStore = defineStore('editor', {
           title: t('store.editor.imageDeletionUrlTitle'),
           message: t('store.editor.imageDeletionUrlMessage', { url: deletionUrl }),
           showConfirm: true,
-          time: 20000
+          confirmLabel: t('contextMenu.sideBar.copy'),
+          time: 0
         })
         .then(() => {
           window.electron.clipboard.writeText(deletionUrl)
@@ -1283,7 +1285,43 @@ export const useEditorStore = defineStore('editor', {
     },
 
     LISTEN_FOR_EXPORT_SUCCESS(): void {
+      let exportNoticeHandle: NotificationHandle | null = null
+      const closeExportNotice = (): void => {
+        const handle = exportNoticeHandle
+        exportNoticeHandle = null
+        handle?.close()
+      }
+
+      window.electron.ipcRenderer.on('mt::export-status', (_, payload) => {
+        if (!payload?.exporting) {
+          closeExportNotice()
+          return
+        }
+        closeExportNotice()
+        const labelMap: Record<string, string> = {
+          pdf: 'PDF',
+          docx: 'Word (.docx)',
+          png: '长图 PNG',
+          styledHtml: 'HTML'
+        }
+        const formatName = labelMap[payload.type] ?? payload.type.toUpperCase()
+        exportNoticeHandle = ElNotification({
+          title: '正在导出',
+          message: `正在生成 ${formatName} 文件，请稍候…`,
+          type: 'info',
+          duration: 0,
+          position: 'bottom-right',
+          showClose: true,
+          zIndex: 10100,
+          customClass: ['mt-notification', 'mt-info'],
+          onClose: () => {
+            exportNoticeHandle = null
+          }
+        })
+      })
+
       window.electron.ipcRenderer.on('mt::export-success', (_, payload) => {
+        closeExportNotice()
         const filePath = payload?.filePath ?? ''
         const name = window.path.basename(filePath)
         notice
@@ -1293,7 +1331,9 @@ export const useEditorStore = defineStore('editor', {
             message: payload?.linksMedia
               ? t('store.editor.exportLinkedMediaMessage', { name })
               : t('store.editor.exportSuccessMessage', { name }),
-            showConfirm: true
+            showConfirm: true,
+            confirmLabel: t('contextMenu.sideBar.showInFolder'),
+            time: 15000
           })
           .then(() => {
             window.electron.shell.showItemInFolder(filePath)
