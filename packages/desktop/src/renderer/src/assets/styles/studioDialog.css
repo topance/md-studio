@@ -1,0 +1,219 @@
+/* =========================================================
+   MD Studio Unified Dialog / Popover / Controls Theme
+   Aligned with docs/ui-design-spec.md
+   ========================================================= */
+
+/* 1. Modal backdrop: restrained opacity without blur */
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+}
+
+.dark .el-overlay,
+[data-theme-mode='dark'] .el-overlay {
+  background-color: rgba(0, 0, 0, 0.48) !important;
+}
+
+/* 2. Unified modal dialog shell */
+.el-dialog {
+  --el-dialog-bg-color: var(--floatBgColor, #ffffff);
+  --el-dialog-title-font-size: 14px;
+  --el-dialog-border-radius: 5px;
+  --el-dialog-padding-primary: 0;
+  --el-dialog-box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  background: var(--floatBgColor, #ffffff) !important;
+  border: 1px solid var(--floatBorderColor, #d0d7de) !important;
+  border-radius: 5px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14) !important;
+  padding: 0 !important;
+  color: var(--editorColor, #333333);
+  overflow: hidden;
+  max-width: calc(100vw - 24px);
+}
+
+.dark .el-dialog {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.el-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 10px 18px !important;
+  margin-right: 0 !important;
+  border-bottom: 1px solid var(--editorColor10, #e7eaed);
+  box-sizing: border-box;
+}
+
+.el-dialog__header.show-close {
+  padding-right: 12px !important;
+}
+
+.el-dialog__title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: var(--editorColor, #333333) !important;
+}
+
+.el-dialog__headerbtn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  width: 24px !important;
+  height: 24px !important;
+  flex-shrink: 0;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--editorColor50, #777777) !important;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.el-dialog__headerbtn .el-dialog__close {
+  font-size: 14px;
+  color: inherit !important;
+}
+
+.el-dialog__headerbtn:hover {
+  background: var(--itemBgColor, rgba(0, 0, 0, 0.05));
+  color: var(--editorColor, #333333) !important;
+}
+
+.el-dialog__body {
+  padding: 16px 18px !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+  color: var(--editorColor, #333333) !important;
+  max-height: calc(82vh - 96px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.el-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 18px 14px !important;
+  border-top: 1px solid var(--editorColor10, #e7eaed);
+  box-sizing: border-box;
+}
+
+/* Frameless headerless dialogs (e.g. centered About card) */
+.el-dialog.studio-dialog--frameless-header .el-dialog__header {
+  border-bottom: none;
+  min-height: 36px;
+  padding: 8px 10px 0 !important;
+  justify-content: flex-end;
+}
+
+/* 3. Compact desktop form controls and buttons inside dialogs */
+.el-dialog .el-button {
+  height: 28px !important;
+  padding: 0 14px !important;
+  border-radius: 3px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+
+.el-dialog .el-button + .el-button {
+  margin-left: 0 !important;
+}
+
+.el-dialog .el-button--default {
+  background: var(--buttonBgColor, #f5f5f5) !important;
+  border: var(--buttonBorder, 1px solid #c8c8c8) !important;
+  color: var(--buttonFontColor, #333333) !important;
+}
+
+.el-dialog .el-button--default:hover {
+  background: var(--buttonBgColorHover, #eaeaea) !important;
+  color: var(--buttonFontColorHover, #222222) !important;
+}
+
+.el-dialog .el-button--primary {
+  background: var(--buttonPrimaryBgColor, #4183c4) !important;
+  border: 1px solid transparent !important;
+  color: var(--buttonPrimaryFontColor, #ffffff) !important;
+}
+
+.el-dialog .el-button--primary:hover {
+  background: var(--buttonPrimaryBgColorHover, #3572b0) !important;
+  color: var(--buttonPrimaryFontColorHover, #ffffff) !important;
+}
+
+.el-dialog .el-input__wrapper,
+.el-dialog .el-select__wrapper {
+  min-height: 28px !important;
+  height: 28px !important;
+  border-radius: 3px !important;
+  background: var(--inputBgColor, #ffffff) !important;
+  box-shadow: 0 0 0 1px var(--floatBorderColor, #c8c8c8) inset !important;
+  font-size: 13px !important;
+}
+
+.el-dialog .el-input__wrapper.is-focus,
+.el-dialog .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--themeColor, #4183c4) inset !important;
+}
+
+.el-dialog .el-input__inner {
+  color: var(--editorColor, #333333) !important;
+  font-size: 13px !important;
+}
+
+.el-dialog .el-input-number {
+  line-height: 26px;
+}
+
+.el-dialog .el-form-item__label {
+  color: var(--editorColor, #333333) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+/* 4. Minimal underline tabs inside dialogs (aligned with Files | Outline) */
+.el-dialog .el-tabs__header {
+  margin-bottom: 14px;
+}
+
+.el-dialog .el-tabs__item {
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 13px !important;
+  color: var(--editorColor50, #777777) !important;
+  padding: 0 14px !important;
+}
+
+.el-dialog .el-tabs__item.is-active {
+  color: var(--editorColor, #333333) !important;
+  font-weight: 600 !important;
+}
+
+.el-dialog .el-tabs__active-bar {
+  height: 2px !important;
+  background-color: var(--editorColor, #333333) !important;
+}
+
+.el-dialog .el-tabs__nav-wrap::after {
+  height: 1px !important;
+  background-color: var(--editorColor10, #e7eaed) !important;
+}
+
+/* 5. Unified Popover card */
+.el-popover.el-popper {
+  background: var(--floatBgColor, #ffffff) !important;
+  border: 1px solid var(--floatBorderColor, #d0d7de) !important;
+  border-radius: 5px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  color: var(--editorColor, #333333) !important;
+  font-size: 12.5px !important;
+}
+
+.dark .el-popover.el-popper {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+}

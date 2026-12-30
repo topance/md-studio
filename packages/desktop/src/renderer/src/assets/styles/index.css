@@ -239,19 +239,6 @@ body {
   color: var(--editorColor);
 }
 
-.el-dialog,
-.el-dialog.ag-dialog-table {
-  border-radius: 8px;
-  box-shadow: 0 4px 8px 0 var(--floatBorderColor);
-  border: solid 1px var(--floatBorderColor);
-  background-color: var(--floatBgColor);
-}
-.el-dialog__header {
-  position: relative;
-  display: block;
-  padding: 8px 6px;
-}
-
 input.el-input__inner {
   background: var(--inputBgColor);
   border: 1px solid var(--editorColor10);

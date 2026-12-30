@@ -154,13 +154,6 @@
   background: #08090a !important;
   opacity: 0.65 !important;
 }
-.el-dialog,
-.el-dialog.ag-dialog-table {
-  border-radius: 6px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
-  border: 1px solid #181a1f !important;
-  background: #252830 !important;
-}
 
 .el-button:focus {
   color: var(--buttonFontColor);
