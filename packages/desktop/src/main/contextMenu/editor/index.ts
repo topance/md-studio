@@ -43,7 +43,7 @@ type ContextMenuEvent = {
 const cleanLabel = (label: string): string =>
   label.replace(/\s*\(&[A-Za-z0-9]\)/g, '').replace(/&([^&])/g, '$1')
 
-const buildTyporaParagraphSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
+const buildParagraphSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
   { label: t('menu.paragraph.heading1'), click: () => paragraphActions.heading1(win) },
   { label: t('menu.paragraph.heading2'), click: () => paragraphActions.heading2(win) },
   { label: t('menu.paragraph.heading3'), click: () => paragraphActions.heading3(win) },
@@ -59,7 +59,7 @@ const buildTyporaParagraphSubmenu = (win: BrowserWindow): MenuItemConstructorOpt
   { label: t('menu.paragraph.taskList'), click: () => paragraphActions.taskList(win) }
 ]
 
-const buildTyporaFormatSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
+const buildFormatSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
   { label: t('menu.format.bold'), click: () => formatActions.strong(win) },
   { label: t('menu.format.italic'), click: () => formatActions.emphasis(win) },
   { label: t('menu.format.underline'), click: () => formatActions.underline(win) },
@@ -73,7 +73,7 @@ const buildTyporaFormatSubmenu = (win: BrowserWindow): MenuItemConstructorOption
   { label: t('menu.format.clearFormat'), click: () => formatActions.clearFormat(win) }
 ]
 
-const buildTyporaInsertSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
+const buildInsertSubmenu = (win: BrowserWindow): MenuItemConstructorOptions[] => [
   { label: t('menu.paragraph.table'), click: () => paragraphActions.table(win) },
   { label: t('menu.paragraph.codeFences'), click: () => paragraphActions.codeFence(win) },
   { label: t('menu.paragraph.mathBlock'), click: () => paragraphActions.mathFormula(win) },
@@ -167,18 +167,18 @@ export const showEditorContextMenu = (
       menu.append(new MenuItem(item))
     })
 
-    // 1:1 Typora rich Markdown submenus directly in the editor context menu
+    // Rich Markdown submenus directly in the editor context menu
     menu.append(new MenuItem(SEPARATOR))
     menu.append(
       new MenuItem({
         label: cleanLabel(t('menu.paragraph.title')),
-        submenu: buildTyporaParagraphSubmenu(win)
+        submenu: buildParagraphSubmenu(win)
       })
     )
     menu.append(
       new MenuItem({
         label: cleanLabel(t('menu.format.format')),
-        submenu: buildTyporaFormatSubmenu(win)
+        submenu: buildFormatSubmenu(win)
       })
     )
     menu.append(
@@ -188,7 +188,7 @@ export const showEditorContextMenu = (
           : t('menu.paragraph.diagrams').includes('圖')
             ? '插入'
             : 'Insert',
-        submenu: buildTyporaInsertSubmenu(win)
+        submenu: buildInsertSubmenu(win)
       })
     )
     menu.append(new MenuItem(SEPARATOR))
