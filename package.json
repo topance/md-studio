@@ -1,6 +1,6 @@
 {
   "name": "md-studio-monorepo",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "MD Studio monorepo root",
   "private": true,
   "homepage": "https://github.com/topance/md-studio",
