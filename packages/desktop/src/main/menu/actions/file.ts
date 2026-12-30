@@ -121,109 +121,149 @@ interface ExportPayload {
 const sanitizeFilename = (name?: string): string =>
   (name || '').replace(/[/\\:*?"<>|]/g, '-').trim() || 'Untitled'
 
+const activeExportsByWindow = new Set<number>()
+
+const isWindowLive = (win: BrowserWindow | null): win is BrowserWindow =>
+  !!win && !win.isDestroyed() && !(win.webContents?.isDestroyed?.())
+
+const safeSendToWindow = (win: BrowserWindow | null, channel: string, ...args: unknown[]): void => {
+  if (isWindowLive(win)) {
+    win.webContents.send(channel, ...args)
+  }
+}
+
 const handleResponseForExport = async(e: IpcMainEvent, payload: ExportPayload): Promise<void> => {
   const { type, content, pathname, title, pageOptions } = payload
   const win = BrowserWindow.fromWebContents(e.sender)
-  if (!win) {
+  if (!isWindowLive(win)) {
     return
   }
-  const extension = (EXTENSION_HASN as Record<string, string>)[type]
-  const dirname = pathname ? path.dirname(pathname) : getPath('documents')
-  const nakedFilename = sanitizeFilename(pathname ? path.basename(pathname, '.md') : title)
 
-  const defaultPath = path.join(dirname, `${nakedFilename}${extension}`)
-  const { filePath, canceled } = await dialog.showSaveDialog(win, {
-    defaultPath,
-    filters: getExportExtensionFilter(type)
-  })
+  const winId = win.id
+  if (activeExportsByWindow.has(winId)) {
+    safeSendToWindow(win, 'mt::show-notification', {
+      title: '正在导出',
+      type: 'info',
+      time: 4000,
+      message: '当前窗口已有导出任务正在进行，请稍候完成后再试。'
+    })
+    return
+  }
 
-  if (filePath && !canceled) {
-    try {
-      await assertExportDestination(pathname, filePath)
-      if (type === 'pdf') {
-        // Generate PDF bookmarks from tagged h1–h6 structure (#2989).
-        const options: Electron.PrintToPDFOptions = {
-          printBackground: true,
-          generateTaggedPDF: true,
-          generateDocumentOutline: true
-        }
-        Object.assign(options, getPdfPageOptions(pageOptions))
-        const data = await win.webContents.printToPDF(options)
-        removePrintServiceFromWindow(win)
-        await writeFile(filePath, data, extension, 'binary')
-      } else if (type === 'docx') {
-        const buffer = await markdownToDocxBuffer(content ?? '', {
-          baseDir: dirname,
-          title: nakedFilename,
-          diagramImages: pageOptions?.diagramImages
-        })
-        await writeFile(filePath, buffer, extension, 'binary')
-      } else if (type === 'png') {
-        if (!content) {
-          throw new Error('No HTML content found.')
-        }
-        const tmpHtmlPath = path.join(os.tmpdir(), `md-studio-export-${randomUUID()}.html`)
-        await fsWriteFile(tmpHtmlPath, content, 'utf8')
-        const captureWin = new BrowserWindow({
-          width: 960,
-          height: 800,
-          show: false,
-          backgroundColor: '#ffffff',
-          webPreferences: {
-            offscreen: true,
-            sandbox: true,
-            nodeIntegration: false,
-            contextIsolation: true
-          }
-        })
-        try {
-          await captureWin.loadFile(tmpHtmlPath)
-          await captureWin.webContents.executeJavaScript(`
-            Promise.race([
-              Promise.all([
-                document.fonts ? document.fonts.ready : Promise.resolve(),
-                ...Array.from(document.images).map((img) =>
-                  img.complete
-                    ? Promise.resolve()
-                    : new Promise((res) => { img.onload = res; img.onerror = res })
-                )
-              ]),
-              new Promise((res) => setTimeout(res, 3000))
-            ])
-          `)
-          const measuredHeight = (await captureWin.webContents.executeJavaScript(
-            'Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)'
-          )) as number
-          const targetHeight = Math.min(Math.max(400, Math.ceil(measuredHeight) + 48), 16000)
-          captureWin.setContentSize(960, targetHeight)
-          await new Promise((resolve) => setTimeout(resolve, 180))
-          const image = await captureWin.webContents.capturePage()
-          await writeFile(filePath, image.toPNG(), extension, 'binary')
-        } finally {
-          if (!captureWin.isDestroyed()) captureWin.destroy()
-          await unlink(tmpHtmlPath).catch(() => {})
-        }
-      } else {
-        if (!content) {
-          throw new Error('No HTML content found.')
-        }
-        await writeFile(filePath, content, extension, 'utf8')
-      }
-      win.webContents.send('mt::export-success', { type, filePath })
-    } catch (err) {
-      log.error('Error while exporting:', err)
-      const ERROR_MSG =
-        (err instanceof Error && err.message) || `Error happened when export ${filePath}`
-      win.webContents.send('mt::show-notification', {
-        title: 'Export failure',
-        type: 'error',
-        message: ERROR_MSG
-      })
-    }
-  } else {
-    if (type === 'pdf') {
+  activeExportsByWindow.add(winId)
+  let exportStarted = false
+  let pdfCleared = false
+  const clearPdfOnce = (): void => {
+    if (type === 'pdf' && !pdfCleared) {
+      pdfCleared = true
       removePrintServiceFromWindow(win)
     }
+  }
+
+  try {
+    const extension = (EXTENSION_HASN as Record<string, string>)[type]
+    const dirname = pathname ? path.dirname(pathname) : getPath('documents')
+    const nakedFilename = sanitizeFilename(pathname ? path.basename(pathname, '.md') : title)
+
+    const defaultPath = path.join(dirname, `${nakedFilename}${extension}`)
+    const { filePath, canceled } = await dialog.showSaveDialog(win, {
+      defaultPath,
+      filters: getExportExtensionFilter(type)
+    })
+
+    if (filePath && !canceled) {
+      exportStarted = true
+      safeSendToWindow(win, 'mt::export-status', { exporting: true, type })
+      try {
+        await assertExportDestination(pathname, filePath)
+        if (type === 'pdf') {
+          if (!isWindowLive(win)) return
+          // Generate PDF bookmarks from tagged h1–h6 structure (#2989).
+          const options: Electron.PrintToPDFOptions = {
+            printBackground: true,
+            generateTaggedPDF: true,
+            generateDocumentOutline: true
+          }
+          Object.assign(options, getPdfPageOptions(pageOptions))
+          const data = await win.webContents.printToPDF(options)
+          clearPdfOnce()
+          await writeFile(filePath, data, extension, 'binary')
+        } else if (type === 'docx') {
+          const buffer = await markdownToDocxBuffer(content ?? '', {
+            baseDir: dirname,
+            title: nakedFilename,
+            diagramImages: pageOptions?.diagramImages
+          })
+          await writeFile(filePath, buffer, extension, 'binary')
+        } else if (type === 'png') {
+          if (!content) {
+            throw new Error('No HTML content found.')
+          }
+          const tmpHtmlPath = path.join(os.tmpdir(), `md-studio-export-${randomUUID()}.html`)
+          await fsWriteFile(tmpHtmlPath, content, 'utf8')
+          const captureWin = new BrowserWindow({
+            width: 960,
+            height: 800,
+            show: false,
+            backgroundColor: '#ffffff',
+            webPreferences: {
+              offscreen: true,
+              sandbox: true,
+              nodeIntegration: false,
+              contextIsolation: true
+            }
+          })
+          try {
+            await captureWin.loadFile(tmpHtmlPath)
+            await captureWin.webContents.executeJavaScript(`
+              Promise.race([
+                Promise.all([
+                  document.fonts ? document.fonts.ready : Promise.resolve(),
+                  ...Array.from(document.images).map((img) =>
+                    img.complete
+                      ? Promise.resolve()
+                      : new Promise((res) => { img.onload = res; img.onerror = res })
+                  )
+                ]),
+                new Promise((res) => setTimeout(res, 3000))
+              ])
+            `)
+            const measuredHeight = (await captureWin.webContents.executeJavaScript(
+              'Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)'
+            )) as number
+            const targetHeight = Math.min(Math.max(400, Math.ceil(measuredHeight) + 48), 16000)
+            captureWin.setContentSize(960, targetHeight)
+            await new Promise((resolve) => setTimeout(resolve, 180))
+            const image = await captureWin.webContents.capturePage()
+            await writeFile(filePath, image.toPNG(), extension, 'binary')
+          } finally {
+            if (!captureWin.isDestroyed()) captureWin.destroy()
+            await unlink(tmpHtmlPath).catch(() => {})
+          }
+        } else {
+          if (!content) {
+            throw new Error('No HTML content found.')
+          }
+          await writeFile(filePath, content, extension, 'utf8')
+        }
+        safeSendToWindow(win, 'mt::export-success', { type, filePath })
+      } catch (err) {
+        log.error('Error while exporting:', err)
+        const ERROR_MSG =
+          (err instanceof Error && err.message) || `Error happened when export ${filePath}`
+        safeSendToWindow(win, 'mt::show-notification', {
+          title: 'Export failure',
+          type: 'error',
+          message: ERROR_MSG
+        })
+      }
+    }
+  } finally {
+    if (exportStarted) {
+      safeSendToWindow(win, 'mt::export-status', { exporting: false, type })
+    }
+    clearPdfOnce()
+    activeExportsByWindow.delete(winId)
   }
 }
 
@@ -251,13 +291,25 @@ const summarizePandocWarnings = (warnings: string): string => {
 
 const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload): Promise<void> => {
   const win = BrowserWindow.fromWebContents(e.sender)
-  if (!win) return
+  if (!isWindowLive(win)) return
 
   const format = PANDOC_EXPORT_FORMATS.find((f) => f.id === payload.target)
   if (!format) {
     log.error(`Unknown pandoc export target: ${payload.target}`)
     return
   }
+
+  const winId = win.id
+  if (activeExportsByWindow.has(winId)) {
+    safeSendToWindow(win, 'mt::show-notification', {
+      title: '正在导出',
+      type: 'info',
+      time: 4000,
+      message: '当前窗口已有导出任务正在进行，请稍候完成后再试。'
+    })
+    return
+  }
+  activeExportsByWindow.add(winId)
 
   const {
     markdown,
@@ -318,29 +370,31 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
 
     // Pandoc can exit successfully after replacing unreadable images with alt text; surface its nonblank warnings.
     const message = summarizePandocWarnings(warnings)
-    if (message && !win.isDestroyed()) {
+    if (message && isWindowLive(win)) {
       log.warn(`pandoc export warnings for ${filePath}:`, warnings)
-      win.webContents.send('mt::show-notification', {
+      safeSendToWindow(win, 'mt::show-notification', {
         title: t('dialog.exportWarning'),
         type: 'warning',
         message
       })
     }
     // Whether or not the pictures could be mirrored, the notice has to say they are links.
-    if (!win.isDestroyed()) {
-      win.webContents.send('mt::export-success', { type: format.id, filePath, linksMedia })
+    if (isWindowLive(win)) {
+      safeSendToWindow(win, 'mt::export-success', { type: format.id, filePath, linksMedia })
     }
   } catch (err) {
     log.error('Error while exporting with pandoc:', err)
-    if (win.isDestroyed()) return
+    if (!isWindowLive(win)) return
     const ERROR_MSG =
       (err instanceof Error && err.message) || `Error happened when export ${filePath}`
     // pandoc errors run several lines and the body is HTML, so the raw text is the fallback.
-    win.webContents.send('mt::show-notification', {
+    safeSendToWindow(win, 'mt::show-notification', {
       title: t('editor.export.failed', { type: format.label }),
       type: 'error',
       message: summarizePandocWarnings(ERROR_MSG) || escapeNotificationText(ERROR_MSG)
     })
+  } finally {
+    activeExportsByWindow.delete(winId)
   }
 }
 
@@ -355,11 +409,11 @@ const handleResponseForPrint = async(e: IpcMainEvent): Promise<void> => {
 }
 
 const noticePandocNotFound = (win: BrowserWindow, titleKey = 'dialog.importWarning'): void => {
-  win.webContents.send('mt::pandoc-not-exists', {
+  safeSendToWindow(win, 'mt::pandoc-not-exists', {
     title: t(titleKey),
     type: 'warning',
     message: t('dialog.installPandoc'),
-    time: 10000
+    time: 0
   })
 }
 
@@ -369,11 +423,18 @@ const openPandocFile = async(windowId: number, pathname: string): Promise<void> 
     ipcMain.emit('app-open-markdown-by-id', windowId, data)
   } catch (err) {
     log.error('Error while converting file:', err)
+    const win = BrowserWindow.fromId(windowId)
+    const reason = err instanceof Error && err.message ? err.message : String(err)
+    safeSendToWindow(win, 'mt::show-notification', {
+      title: t('dialog.importWarning'),
+      type: 'error',
+      message: escapeNotificationText(reason)
+    })
   }
 }
 
 const removePrintServiceFromWindow = (win: BrowserWindow): void => {
-  win.webContents.send('mt::print-service-clearup')
+  safeSendToWindow(win, 'mt::print-service-clearup')
 }
 
 ipcMain.on('mt::response-export', handleResponseForExport as Parameters<typeof ipcMain.on>[1])

@@ -293,18 +293,43 @@ interface PandocFn {
   ) => Promise<PandocToFileResult>
 }
 
+const PANDOC_TIMEOUT_MS = 120_000
+
 const pandoc = (async(from: string, to: string, ...args: string[]): Promise<string> => {
   const command = await getCommand()
   const option = ['-s', from, '-t', to].concat(args)
   return new Promise((resolve, reject) => {
     const proc = spawn(command, option)
-    proc.on('error', reject)
+    let settled = false
+    const finish = (cb: () => void): void => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      cb()
+    }
+    const timer = setTimeout(() => {
+      proc.kill()
+      finish(() => reject(new Error('Pandoc 转换超时，请检查源文件后重试。')))
+    }, PANDOC_TIMEOUT_MS)
+
     let data = ''
+    let errorOutput = ''
+    proc.on('error', (err) => finish(() => reject(err)))
     proc.stdout.on('data', (chunk: Buffer | string) => {
       data += chunk.toString()
     })
-    proc.stdout.on('end', () => resolve(data))
-    proc.stdout.on('error', reject)
+    proc.stderr.on('data', (chunk: Buffer | string) => {
+      errorOutput += chunk.toString()
+    })
+    proc.stdout.on('error', (err) => finish(() => reject(err)))
+    proc.stdin.on('error', () => {})
+    proc.on('close', (code: number | null) => {
+      if (code === 0) {
+        finish(() => resolve(data))
+      } else {
+        finish(() => reject(new Error(errorOutput.trim() || `pandoc exited with code ${String(code)}`)))
+      }
+    })
     proc.stdin.end()
   })
 }) as PandocFn
@@ -390,8 +415,20 @@ pandoc.toFile = async(
     // The links pandoc writes are relative to where it runs, so a mirrored export has
     // to run in the folder it is written to.
     const proc = spawn(command, option, { cwd: mirrorMedia ? path.dirname(outputPath) : cwd })
+    let settled = false
+    const finish = (cb: () => void): void => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      cb()
+    }
+    const timer = setTimeout(() => {
+      proc.kill()
+      finish(() => reject(new Error('Pandoc 导出超时，请检查文档内容或稍后重试。')))
+    }, PANDOC_TIMEOUT_MS)
+
     let errorOutput = ''
-    proc.on('error', reject)
+    proc.on('error', (err) => finish(() => reject(err)))
     proc.stderr.on('data', (chunk: Buffer | string) => {
       errorOutput += chunk.toString()
     })
@@ -399,10 +436,10 @@ pandoc.toFile = async(
     proc.stdin.on('error', () => {})
     proc.on('close', (code: number | null) => {
       if (code === 0) {
-        resolve({ warnings: errorOutput.trim() })
+        finish(() => resolve({ warnings: errorOutput.trim() }))
       } else {
         // stderr names the offending source position, so prefer it to the code.
-        reject(new Error(errorOutput.trim() || `pandoc exited with code ${String(code)}`))
+        finish(() => reject(new Error(errorOutput.trim() || `pandoc exited with code ${String(code)}`)))
       }
     })
     proc.stdin.end(input)
